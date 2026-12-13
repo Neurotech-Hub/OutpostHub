@@ -1,0 +1,149 @@
+/* Design tokens copied from the Gateway UI so Outpost Hub uses the same
+   Outpost dark theme. Fonts are served from this repository. */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Fira Mono";
+  src: url("../fonts/fira-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Fira Mono";
+  src: url("../fonts/fira-mono-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Fira Mono", Menlo, "DejaVu Sans Mono", Consolas, monospace;
+
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.5rem;
+  --text-brand: 1.625rem;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --leading-tight: 1.25;
+  --leading-body: 1.55;
+  --tracking-label: 0.04em;
+  --tracking-endorse: 0.18em;
+
+  --brand-maroon: #7a1208;
+  --brand-field-orange: #e64b17;
+  --brand-ember: #ff6005;
+  --brand-amber: #ff8a3d;
+  --brand-sand: #f7f1ea;
+  --brand-charcoal: #0f1822;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+  --border: 1px solid var(--color-border);
+
+  --page-max: 72rem;
+  --gutter: var(--space-5);
+  --control-height: 2.5rem;
+  --mark-width: 2.75rem;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --duration: 160ms;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --color-canvas: #0d1016;
+  --color-surface: #151a22;
+  --color-surface-sunken: #10151b;
+  --color-surface-raised: #1b222c;
+  --color-surface-hover: #242c36;
+  --color-border: #29333e;
+  --color-border-strong: #6a7580;
+
+  --color-text: #f1f3f5;
+  --color-text-secondary: #c1c9d2;
+  --color-text-muted: #8e9aa8;
+
+  --brand-wordmark-gradient: linear-gradient(174deg, #ff8500 0%, #ff5c00 48%, #a82200 49%, #ff4900 100%);
+  --color-brand-endorsement: #a89a8e;
+
+  --color-accent: #ff6005;
+  --color-accent-fg: #ff843d;
+  --color-accent-soft: #2e1717;
+  --color-action: #b93808;
+  --color-action-hover: #a32e06;
+  --color-on-action: #ffffff;
+  --color-focus: #ff8a3d;
+
+  --color-ok: #4ade80;
+  --color-ok-soft: #1a312c;
+  --color-ok-edge: #265e42;
+  --color-warn: #facc15;
+  --color-warn-soft: #2f2e1f;
+  --color-warn-edge: #64581c;
+  --color-error: #f87171;
+  --color-error-soft: #2e242a;
+  --color-error-edge: #63383c;
+  --color-info: #60a5fa;
+  --color-info-soft: #1c2a3a;
+  --color-info-edge: #2e4a6c;
+  --color-idle: #9ca3af;
+
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.3), 0 1px 2px 0 rgb(0 0 0 / 0.2);
+  --shadow-md: 0 4px 8px -2px rgb(0 0 0 / 0.36), 0 2px 4px -2px rgb(0 0 0 / 0.24);
+  --shadow-focus: 0 0 0 3px rgb(255 138 61 / 0.22);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: var(--space-4);
+  }
+}

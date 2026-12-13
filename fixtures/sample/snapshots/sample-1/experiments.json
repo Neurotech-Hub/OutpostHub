@@ -1,0 +1,10 @@
+{
+  "experiments": [
+    {
+      "id": "sample-bench",
+      "name": "Bench",
+      "status": "active",
+      "devices": ["BEAM001", "BEAM002"]
+    }
+  ]
+}

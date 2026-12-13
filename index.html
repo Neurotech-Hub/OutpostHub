@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#101418">
+  <title>Outpost Hub · Hublink Outpost</title>
+  <link rel="icon" href="img/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css?v=20261213e">
+  <link rel="stylesheet" href="css/app.css?v=20261213e">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="./">
+        <picture>
+          <source srcset="img/mark.webp" type="image/webp">
+          <img class="brand__mark" src="img/mark.png" width="44" height="32" alt="">
+        </picture>
+        <span class="brand__text">
+          <span class="brand__name">Outpost Hub</span>
+          <span class="brand__by">by Hublink</span>
+        </span>
+      </a>
+      <p class="small muted">Remote viewer for a published Drive sample</p>
+    </header>
+
+    <main class="page" id="main">
+      <header class="page-header">
+        <h1>Outpost Hub</h1>
+        <p>Connect Google Drive and read the publication a Gateway uploaded. This page does not call the Gateway.</p>
+      </header>
+
+      <section class="card" aria-labelledby="connection-title">
+        <h2 id="connection-title">Connection</h2>
+        <dl class="facts">
+          <dt>Status</dt>
+          <dd data-status><span class="status-dot" data-status-dot></span><span data-status-label>Off</span></dd>
+          <dt>Service</dt>
+          <dd>Google Drive</dd>
+          <dt>Scope</dt>
+          <dd class="mono">drive.file</dd>
+          <dt>Destination</dt>
+          <dd data-destination>None</dd>
+        </dl>
+        <div class="actions">
+          <button class="btn btn--primary" type="button" data-connect>Connect Google Drive</button>
+          <button class="btn" type="button" data-pick-folder hidden>Select Drive folder</button>
+          <button class="btn" type="button" data-pick-files hidden>Select published files</button>
+          <button class="btn" type="button" data-refresh hidden>Refresh publication</button>
+          <button class="btn" type="button" data-disconnect hidden>Disconnect</button>
+        </div>
+        <form class="setup-form" data-folder-form hidden>
+          <label>
+            Drive folder id
+            <input name="folderId" autocomplete="off" spellcheck="false" value="1zsNmgVlfwlsbzMEPLJgpjs35-Ddr0-I5">
+          </label>
+          <div class="actions">
+            <button class="btn" type="submit">Open folder</button>
+          </div>
+        </form>
+        <p class="small muted" data-connect-help>Opening this page does not contact Google. Connect starts sign-in. The access token stays in this browser session.</p>
+        <div class="banner" data-setup hidden>
+          <p>Connect needs a viewer <strong>Web application</strong> client. A Picker API key is optional if you open the published folder by id. The Gateway desktop client is a different OAuth client. Do not paste a client secret here.</p>
+          <p>Register this origin on the web client: <code data-setup-origin></code>. For same-tab sign-in, also add this redirect URI: <code data-setup-redirect></code>.</p>
+          <form class="setup-form" data-setup-form>
+            <label>
+              Viewer client id
+              <input name="driveClientId" autocomplete="off" spellcheck="false" placeholder="….apps.googleusercontent.com">
+            </label>
+            <label>
+              Picker API key
+              <input name="pickerApiKey" autocomplete="off" spellcheck="false">
+            </label>
+            <label>
+              Cloud project number
+              <input name="pickerAppId" autocomplete="off" spellcheck="false" placeholder="optional">
+            </label>
+            <div class="actions">
+              <button class="btn btn--primary" type="submit">Save viewer identifiers</button>
+            </div>
+          </form>
+        </div>
+        <div class="banner banner--error" data-drive-error hidden>
+          <p data-drive-error-text></p>
+        </div>
+        <div class="banner banner--ok" data-drive-ok hidden>
+          <p data-drive-ok-text></p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="publication-title">
+        <h2 id="publication-title">Publication</h2>
+        <p class="small muted" data-source>Bundled sample. This is local test data, not a Drive copy.</p>
+        <div data-publication>
+          <dl class="facts">
+            <dt>Generation</dt>
+            <dd data-generation></dd>
+            <dt>Published</dt>
+            <dd data-published></dd>
+            <dt>Gateway</dt>
+            <dd data-gateway></dd>
+            <dt>Collection</dt>
+            <dd data-collection></dd>
+            <dt>Drive</dt>
+            <dd data-drive></dd>
+            <dt>Last file</dt>
+            <dd class="mono" data-last-file></dd>
+          </dl>
+          <p class="section-label">Experiments</p>
+          <ul class="plain-list" data-experiments></ul>
+          <p class="section-label">Files</p>
+          <ul class="plain-list" data-files></ul>
+          <p class="small muted">The file index names collected files. Those CSV bytes were not uploaded with this sample.</p>
+        </div>
+        <p data-publication-missing hidden>The publication is missing or unreadable.</p>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <p>Hublink Outpost™ developed at the <a href="https://neurotechhub.wustl.edu">Neurotech Hub</a></p>
+    </footer>
+  </div>
+
+  <script src="config.js?v=20261213d"></script>
+  <script src="js/publication.js?v=20261213d"></script>
+  <script src="js/drive.js?v=20261213d"></script>
+  <script src="js/app.js?v=20261213d"></script>
+</body>
+</html>
