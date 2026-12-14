@@ -10,8 +10,8 @@
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/tokens.css?v=20261213e">
-  <link rel="stylesheet" href="css/app.css?v=20261213e">
+  <link rel="stylesheet" href="css/tokens.css?v=20261214c">
+  <link rel="stylesheet" href="css/app.css?v=20261214c">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -44,9 +44,13 @@
           <dt>Service</dt>
           <dd>Google Drive</dd>
           <dt>Scope</dt>
-          <dd class="mono">drive.file</dd>
+          <dd class="mono" data-scope>drive.file</dd>
           <dt>Destination</dt>
           <dd data-destination>None</dd>
+          <dt data-anonymous-id-label hidden>Anonymous dashboard</dt>
+          <dd class="mono" data-anonymous-id hidden>None</dd>
+          <dt data-anonymous-url-label hidden>Anonymous Hub URL</dt>
+          <dd class="mono" data-anonymous-url hidden>—</dd>
         </dl>
         <div class="actions">
           <button class="btn btn--primary" type="button" data-connect>Connect Google Drive</button>
@@ -54,6 +58,10 @@
           <button class="btn" type="button" data-pick-files hidden>Select published files</button>
           <button class="btn" type="button" data-refresh hidden>Refresh publication</button>
           <button class="btn" type="button" data-disconnect hidden>Disconnect</button>
+          <button class="btn" type="button" data-create-anonymous hidden>Create anonymous dashboard</button>
+          <button class="btn" type="button" data-update-anonymous hidden>Update anonymous dashboard in place</button>
+          <button class="btn" type="button" data-share-anonymous hidden>Share anonymous file with anyone</button>
+          <button class="btn" type="button" data-restrict-anonymous hidden>Restrict anonymous file</button>
         </div>
         <form class="setup-form" data-folder-form hidden>
           <label>
@@ -81,6 +89,10 @@
               Cloud project number
               <input name="pickerAppId" autocomplete="off" spellcheck="false" placeholder="optional">
             </label>
+            <label>
+              Drive API key
+              <input name="driveApiKey" autocomplete="off" spellcheck="false">
+            </label>
             <div class="actions">
               <button class="btn btn--primary" type="submit">Save viewer identifiers</button>
             </div>
@@ -92,6 +104,15 @@
         <div class="banner banner--ok" data-drive-ok hidden>
           <p data-drive-ok-text></p>
         </div>
+        <form class="setup-form" data-drive-key-form hidden>
+          <label>
+            Drive API key
+            <input name="driveApiKey" autocomplete="off" spellcheck="false">
+          </label>
+          <div class="actions">
+            <button class="btn btn--primary" type="submit">Save Drive API key</button>
+          </div>
+        </form>
       </section>
 
       <section class="card" aria-labelledby="publication-title">
@@ -111,11 +132,26 @@
             <dd data-drive></dd>
             <dt>Last file</dt>
             <dd class="mono" data-last-file></dd>
+            <dt>Refresh</dt>
+            <dd data-refresh-status>—</dd>
+            <dt>Last refresh</dt>
+            <dd class="mono" data-last-refresh>—</dd>
+            <dt>Drive requests</dt>
+            <dd data-request-count>0</dd>
           </dl>
+          <div class="banner banner--warn" data-stale hidden>
+            <p data-stale-text></p>
+          </div>
           <p class="section-label">Experiments</p>
           <ul class="plain-list" data-experiments></ul>
           <p class="section-label">Files</p>
           <ul class="plain-list" data-files></ul>
+          <div data-dashboard-extra hidden>
+            <p class="section-label">Batteries</p>
+            <ul class="plain-list" data-batteries></ul>
+            <p class="section-label">Series</p>
+            <ul class="plain-list" data-series></ul>
+          </div>
           <p class="small muted">The file index names collected files. Those CSV bytes were not uploaded with this sample.</p>
         </div>
         <p data-publication-missing hidden>The publication is missing or unreadable.</p>
@@ -127,9 +163,10 @@
     </footer>
   </div>
 
-  <script src="config.js?v=20261213d"></script>
-  <script src="js/publication.js?v=20261213d"></script>
-  <script src="js/drive.js?v=20261213d"></script>
-  <script src="js/app.js?v=20261213d"></script>
+  <script src="config.js?v=20261214c"></script>
+  <script src="js/publication.js?v=20261214c"></script>
+  <script src="js/drive.js?v=20261214c"></script>
+  <script src="js/anonymous.js?v=20261214c"></script>
+  <script src="js/app.js?v=20261214c"></script>
 </body>
 </html>

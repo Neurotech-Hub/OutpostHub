@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "kind": "anonymous-dashboard",
+  "workspace": "synthetic",
+  "generation": "anon-1",
+  "published_at": "2026-12-14T11:00:00Z",
+  "service": "drive",
+  "status": {
+    "gateway_name": "Sample Gateway",
+    "collection": "idle",
+    "drive": "present",
+    "last_file": "BEAM001/reading.csv"
+  },
+  "devices": [
+    {"id": "BEAM001", "battery": 86},
+    {"id": "BEAM002", "battery": 74}
+  ],
+  "experiments": {
+    "experiments": [
+      {
+        "id": "sample-bench",
+        "name": "Bench",
+        "status": "active",
+        "devices": ["BEAM001", "BEAM002"]
+      }
+    ]
+  },
+  "series": [
+    {
+      "experiment": "Bench",
+      "device": "BEAM001",
+      "x": ["2026-12-14T10:00:00Z", "2026-12-14T10:15:00Z", "2026-12-14T10:30:00Z"],
+      "y": [21.4, 21.6, 21.5]
+    },
+    {
+      "experiment": "Bench",
+      "device": "BEAM002",
+      "x": ["2026-12-14T10:00:00Z", "2026-12-14T10:15:00Z", "2026-12-14T10:30:00Z"],
+      "y": [20.8, 20.9, 21.1]
+    }
+  ],
+  "files": {
+    "files": [
+      {"path": "BEAM001/reading.csv", "bytes": 1280},
+      {"path": "BEAM002/reading.csv", "bytes": 1280}
+    ]
+  }
+}

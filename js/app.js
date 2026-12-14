@@ -2,8 +2,10 @@
 (function () {
   var FOLDER_KEY = "outpost-hub.folderId";
   var FOLDER_NAME_KEY = "outpost-hub.folderName";
+  var ANON_STORE_KEY = "outpost-hub.anonymous-dashboard";
   var tokenState = { accessToken: "", expiresAt: 0 };
   var selectedFiles = null;
+  var anonymousId = "";
 
   var els = {
     statusDot: document.querySelector("[data-status-dot]"),
@@ -14,6 +16,14 @@
     pickFiles: document.querySelector("[data-pick-files]"),
     refresh: document.querySelector("[data-refresh]"),
     disconnect: document.querySelector("[data-disconnect]"),
+    createAnonymous: document.querySelector("[data-create-anonymous]"),
+    updateAnonymous: document.querySelector("[data-update-anonymous]"),
+    shareAnonymous: document.querySelector("[data-share-anonymous]"),
+    restrictAnonymous: document.querySelector("[data-restrict-anonymous]"),
+    anonymousIdLabel: document.querySelector("[data-anonymous-id-label]"),
+    anonymousId: document.querySelector("[data-anonymous-id]"),
+    anonymousUrlLabel: document.querySelector("[data-anonymous-url-label]"),
+    anonymousUrl: document.querySelector("[data-anonymous-url]"),
     connectHelp: document.querySelector("[data-connect-help]"),
     setup: document.querySelector("[data-setup]"),
     driveError: document.querySelector("[data-drive-error]"),
@@ -35,6 +45,7 @@
     lastFile: document.querySelector("[data-last-file]"),
     experiments: document.querySelector("[data-experiments]"),
     files: document.querySelector("[data-files]"),
+    extra: document.querySelector("[data-dashboard-extra]"),
   };
 
   function setStatus(label, tone) {
@@ -115,6 +126,240 @@
       var bytes = row.bytes == null || row.bytes === "" ? "" : " · " + row.bytes + " bytes";
       return row.path + bytes;
     });
+    if (els.extra) {
+      els.extra.hidden = !(publication.batteries || publication.series);
+    }
+  }
+
+  function anonymousStore() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(ANON_STORE_KEY) || "null");
+      return saved && typeof saved === "object" ? saved : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function saveAnonymousStore(next) {
+    try {
+      localStorage.setItem(ANON_STORE_KEY, JSON.stringify(next));
+    } catch (err) {}
+  }
+
+  function anonymousHubUrl(fileId) {
+    return window.location.origin + window.location.pathname + "?provider=drive&id=" + encodeURIComponent(fileId);
+  }
+
+  function showAnonymousOwner() {
+    anonymousId = anonymousId || anonymousStore().fileId || "";
+    var ready = Boolean(tokenState.accessToken);
+    if (els.createAnonymous) {
+      els.createAnonymous.hidden = !ready;
+    }
+    if (els.updateAnonymous) {
+      els.updateAnonymous.hidden = !ready || !anonymousId;
+    }
+    if (els.shareAnonymous) {
+      els.shareAnonymous.hidden = !ready || !anonymousId;
+    }
+    if (els.restrictAnonymous) {
+      els.restrictAnonymous.hidden = !ready || !anonymousId;
+    }
+    if (els.anonymousIdLabel) {
+      els.anonymousIdLabel.hidden = !anonymousId;
+    }
+    if (els.anonymousId) {
+      els.anonymousId.hidden = !anonymousId;
+      els.anonymousId.textContent = anonymousId || "None";
+    }
+    if (els.anonymousUrlLabel) {
+      els.anonymousUrlLabel.hidden = !anonymousId;
+    }
+    if (els.anonymousUrl) {
+      els.anonymousUrl.hidden = !anonymousId;
+      els.anonymousUrl.textContent = anonymousId ? anonymousHubUrl(anonymousId) : "—";
+    }
+  }
+
+  function driveJson(url, options) {
+    var opts = options || {};
+    var headers = { Authorization: "Bearer " + tokenState.accessToken };
+    if (opts.contentType) {
+      headers["Content-Type"] = opts.contentType;
+    }
+    return fetch(url, {
+      method: opts.method || "GET",
+      headers: headers,
+      body: opts.body,
+    }).then(function (response) {
+      return response.text().then(function (text) {
+        var payload = null;
+        if (text) {
+          try {
+            payload = JSON.parse(text);
+          } catch (err) {
+            payload = null;
+          }
+        }
+        if (!response.ok) {
+          throw new Error((payload && payload.error && payload.error.message) || "Drive request failed.");
+        }
+        return opts.raw ? text : payload;
+      });
+    });
+  }
+
+  function listNamed(parentId, name) {
+    var query = "'" + String(parentId).replace(/'/g, "\\'") + "' in parents and name = '" + String(name).replace(/'/g, "\\'") + "' and trashed = false";
+    var url = "https://www.googleapis.com/drive/v3/files?" + new URLSearchParams({
+      q: query,
+      fields: "files(id,name,mimeType,createdTime)",
+      pageSize: "20",
+      orderBy: "createdTime",
+    }).toString();
+    return driveJson(url).then(function (payload) {
+      return Array.isArray(payload && payload.files) ? payload.files : [];
+    });
+  }
+
+  function createFolder(name) {
+    return driveJson("https://www.googleapis.com/drive/v3/files?fields=id,name", {
+      method: "POST",
+      contentType: "application/json",
+      body: JSON.stringify({ name: name, mimeType: "application/vnd.google-apps.folder" }),
+    }).then(function (payload) {
+      return payload.id;
+    });
+  }
+
+  function uploadJson(name, parentId, value) {
+    var boundary = "outpost-hub-anonymous";
+    var metadataJson = JSON.stringify({ name: name, parents: [parentId], mimeType: "application/json" });
+    var body = "--" + boundary + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + metadataJson +
+      "\r\n--" + boundary + "\r\nContent-Type: application/json\r\n\r\n" + JSON.stringify(value) +
+      "\r\n--" + boundary + "--\r\n";
+    return driveJson("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name", {
+      method: "POST",
+      contentType: "multipart/related; boundary=" + boundary,
+      body: body,
+    }).then(function (payload) {
+      return payload.id;
+    });
+  }
+
+  function updateJson(fileId, value) {
+    return driveJson("https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(fileId) + "?uploadType=media&fields=id,modifiedTime", {
+      method: "PATCH",
+      contentType: "application/json",
+      body: JSON.stringify(value),
+    });
+  }
+
+  function anonymousPayload(generation) {
+    return fetch("fixtures/anonymous/dashboard.json", { cache: "no-store" }).then(function (response) {
+      if (!response.ok) {
+        throw new Error("The anonymous dashboard fixture could not be read.");
+      }
+      return response.json();
+    }).then(function (payload) {
+      payload.generation = generation;
+      payload.published_at = new Date().toISOString();
+      if (generation !== "anon-1" && payload.devices && payload.devices[0]) {
+        payload.devices[0].battery = 81;
+      }
+      if (generation !== "anon-1" && payload.series && payload.series[0] && payload.series[0].y) {
+        payload.series[0].y[payload.series[0].y.length - 1] = 21.9;
+      }
+      return payload;
+    });
+  }
+
+  function createAnonymousDashboard() {
+    clearDriveMessages();
+    return listNamed("root", "Outpost Hub anonymous").then(function (files) {
+      var folder = files.filter(function (file) { return file.mimeType === "application/vnd.google-apps.folder"; })[0];
+      return folder ? folder.id : createFolder("Outpost Hub anonymous");
+    }).then(function (folderId) {
+      return anonymousPayload("anon-1").then(function (payload) {
+        return listNamed(folderId, "dashboard.json").then(function (existing) {
+          var files = existing.filter(function (file) { return file.mimeType !== "application/vnd.google-apps.folder"; });
+          if (files.length) {
+            return updateJson(files[0].id, payload).then(function () {
+              return { folderId: folderId, fileId: files[0].id };
+            });
+          }
+          return uploadJson("dashboard.json", folderId, payload).then(function (fileId) {
+            return { folderId: folderId, fileId: fileId };
+          });
+        });
+      });
+    }).then(function (created) {
+      anonymousId = created.fileId;
+      saveAnonymousStore({
+        folderId: created.folderId,
+        fileId: created.fileId,
+        hubUrl: anonymousHubUrl(created.fileId),
+      });
+      showAnonymousOwner();
+      showBanner(els.driveOk, els.driveOkText, "Anonymous dashboard.json is ready and still private. Share only that file, then open " + anonymousHubUrl(created.fileId));
+    }).catch(function (error) {
+      driveFailure(error, true);
+    });
+  }
+
+  function updateAnonymousDashboard() {
+    clearDriveMessages();
+    anonymousId = anonymousId || anonymousStore().fileId || "";
+    if (!anonymousId) {
+      driveFailure({ message: "Create the anonymous dashboard first." }, true);
+      return Promise.resolve();
+    }
+    return anonymousPayload("anon-2").then(function (payload) {
+      return updateJson(anonymousId, payload).then(function (updated) {
+        if (updated.id !== anonymousId) {
+          throw new Error("The anonymous in-place update did not keep the same file id.");
+        }
+        showBanner(els.driveOk, els.driveOkText, "Anonymous dashboard.json kept file id " + anonymousId + " and now reads generation anon-2.");
+      });
+    }).catch(function (error) {
+      driveFailure(error, true);
+    });
+  }
+
+  function listPermissions(fileId) {
+    return driveJson("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(fileId) + "/permissions?fields=permissions(id,type,role)");
+  }
+
+  function shareAnonymousAnyone() {
+    clearDriveMessages();
+    anonymousId = anonymousId || anonymousStore().fileId || "";
+    return driveJson("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(anonymousId) + "/permissions?fields=id,type,role", {
+      method: "POST",
+      contentType: "application/json",
+      body: JSON.stringify({ role: "reader", type: "anyone" }),
+    }).then(function () {
+      showBanner(els.driveOk, els.driveOkText, "Anonymous dashboard.json is now Anyone with the link, Viewer. Parent folder was not shared.");
+    }).catch(function (error) {
+      driveFailure(error, true);
+    });
+  }
+
+  function restrictAnonymous() {
+    clearDriveMessages();
+    anonymousId = anonymousId || anonymousStore().fileId || "";
+    return listPermissions(anonymousId).then(function (payload) {
+      var permissions = Array.isArray(payload && payload.permissions) ? payload.permissions : [];
+      var anyone = permissions.filter(function (item) { return item.type === "anyone"; });
+      return Promise.all(anyone.map(function (item) {
+        return driveJson("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(anonymousId) + "/permissions/" + encodeURIComponent(item.id), {
+          method: "DELETE",
+        });
+      }));
+    }).then(function () {
+      showBanner(els.driveOk, els.driveOkText, "Anonymous dashboard.json is Restricted again.");
+    }).catch(function (error) {
+      driveFailure(error, true);
+    });
   }
 
   function connectedUi() {
@@ -125,6 +370,7 @@
     els.pickFiles.classList.remove("btn--primary");
     els.refresh.hidden = !(bookmark.id || selectedFiles);
     els.disconnect.hidden = false;
+    showAnonymousOwner();
     if (els.folderForm) {
       els.folderForm.hidden = false;
       if (bookmark.id) {
@@ -141,6 +387,18 @@
     els.pickFiles.hidden = true;
     els.refresh.hidden = true;
     els.disconnect.hidden = true;
+    if (els.createAnonymous) {
+      els.createAnonymous.hidden = true;
+    }
+    if (els.updateAnonymous) {
+      els.updateAnonymous.hidden = true;
+    }
+    if (els.shareAnonymous) {
+      els.shareAnonymous.hidden = true;
+    }
+    if (els.restrictAnonymous) {
+      els.restrictAnonymous.hidden = true;
+    }
     if (els.folderForm) {
       els.folderForm.hidden = true;
     }
@@ -227,6 +485,9 @@
       els.setupForm.driveClientId.value = cfg.driveClientId;
       els.setupForm.pickerApiKey.value = cfg.pickerApiKey;
       els.setupForm.pickerAppId.value = cfg.pickerAppId;
+      if (els.setupForm.driveApiKey) {
+        els.setupForm.driveApiKey.value = cfg.driveApiKey;
+      }
     }
     if (!window.OutpostHubDrive.isConfigured()) {
       els.connect.disabled = true;
@@ -246,6 +507,7 @@
       driveClientId: els.setupForm.driveClientId.value,
       pickerApiKey: els.setupForm.pickerApiKey.value,
       pickerAppId: els.setupForm.pickerAppId.value,
+      driveApiKey: els.setupForm.driveApiKey ? els.setupForm.driveApiKey.value : window.OutpostHubDrive.config().driveApiKey,
     });
     clearDriveMessages();
     refreshSetup();
@@ -368,6 +630,10 @@
   }
 
   function start() {
+    if (window.OutpostHubAnonymous && window.OutpostHubAnonymous.isRequested()) {
+      window.OutpostHubAnonymous.start();
+      return;
+    }
     disconnectedUi();
     refreshSetup();
     var redirected = window.OutpostHubDrive.readRedirectResult();
@@ -385,6 +651,18 @@
     els.pickFiles.addEventListener("click", pickFiles);
     els.refresh.addEventListener("click", loadDrivePublication);
     els.disconnect.addEventListener("click", disconnect);
+    if (els.createAnonymous) {
+      els.createAnonymous.addEventListener("click", createAnonymousDashboard);
+    }
+    if (els.updateAnonymous) {
+      els.updateAnonymous.addEventListener("click", updateAnonymousDashboard);
+    }
+    if (els.shareAnonymous) {
+      els.shareAnonymous.addEventListener("click", shareAnonymousAnyone);
+    }
+    if (els.restrictAnonymous) {
+      els.restrictAnonymous.addEventListener("click", restrictAnonymous);
+    }
     if (els.setupForm) {
       els.setupForm.addEventListener("submit", saveSetup);
     }

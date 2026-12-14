@@ -4,9 +4,11 @@
   var UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files";
   var FOLDER_MIME = "application/vnd.google-apps.folder";
   var FOLDER_NAME = "Outpost Hub investigation";
+  var ANON_FOLDER_NAME = "Outpost Hub anonymous";
   var STORE_KEY = "outpost-hub.investigation";
+  var ANON_STORE_KEY = "outpost-hub.anonymous-dashboard";
   var tokenState = { accessToken: "", expiresAt: 0, issuedAt: 0 };
-  var created = { folderId: "", dashboardId: "", fileIds: [] };
+  var created = { folderId: "", dashboardId: "", fileIds: [], anonymousId: "" };
   var results = [];
 
   var els = {
@@ -22,11 +24,15 @@
     create: document.querySelector("[data-create]"),
     update: document.querySelector("[data-update]"),
     readCreated: document.querySelector("[data-read-created]"),
+    createAnonymous: document.querySelector("[data-create-anonymous]"),
+    updateAnonymous: document.querySelector("[data-update-anonymous]"),
     created: document.querySelector("[data-created]"),
     folderId: document.querySelector("[data-folder-id]"),
     createdDashboard: document.querySelector("[data-created-dashboard]"),
     createdFiles: document.querySelector("[data-created-files]"),
     shareUrl: document.querySelector("[data-share-url]"),
+    anonymousId: document.querySelector("[data-anonymous-id]"),
+    anonymousUrl: document.querySelector("[data-anonymous-url]"),
     idForm: document.querySelector("[data-id-form]"),
     probe: document.querySelector("[data-probe]"),
     pickDashboard: document.querySelector("[data-pick-dashboard]"),
@@ -76,6 +82,26 @@
       item.textContent = results[i].step + ": " + results[i].result + (results[i].detail ? " — " + results[i].detail : "");
       els.results.appendChild(item);
     }
+  }
+
+  function anonymousStored() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(ANON_STORE_KEY) || "null");
+      return saved && typeof saved === "object" ? saved : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function saveAnonymousStore(next) {
+    try {
+      localStorage.setItem(ANON_STORE_KEY, JSON.stringify(next));
+    } catch (err) {}
+  }
+
+  function anonymousHubUrl(fileId) {
+    return window.location.origin + window.location.pathname.replace(/investigate\.html$/, "") +
+      "?provider=drive&id=" + encodeURIComponent(fileId);
   }
 
   function stored() {
@@ -138,6 +164,12 @@
     els.create.disabled = false;
     els.update.disabled = !currentDashboardId();
     els.readCreated.disabled = !currentDashboardId();
+    if (els.createAnonymous) {
+      els.createAnonymous.disabled = false;
+    }
+    if (els.updateAnonymous) {
+      els.updateAnonymous.disabled = !(created.anonymousId || anonymousStored().fileId);
+    }
     els.probe.disabled = !currentDashboardId();
     els.pickDashboard.disabled = !currentDashboardId() || !window.OutpostHubDrive.pickerConfigured();
     els.pickFiles.disabled = currentFileIds().length < 1 || !window.OutpostHubDrive.pickerConfigured();
@@ -152,6 +184,12 @@
     els.create.disabled = true;
     els.update.disabled = true;
     els.readCreated.disabled = true;
+    if (els.createAnonymous) {
+      els.createAnonymous.disabled = true;
+    }
+    if (els.updateAnonymous) {
+      els.updateAnonymous.disabled = true;
+    }
     els.probe.disabled = true;
     els.pickDashboard.disabled = true;
     els.pickFiles.disabled = true;
@@ -172,6 +210,13 @@
     els.createdDashboard.textContent = dashboardId || "—";
     els.createdFiles.textContent = currentFileIds().join(", ") || "—";
     els.shareUrl.textContent = dashboardId ? shareUrl(dashboardId, currentFileIds()) : "—";
+    var anonymousId = created.anonymousId || anonymousStored().fileId || "";
+    if (els.anonymousId) {
+      els.anonymousId.textContent = anonymousId || "—";
+    }
+    if (els.anonymousUrl) {
+      els.anonymousUrl.textContent = anonymousId ? anonymousHubUrl(anonymousId) : "—";
+    }
     if (els.grantHelp) {
       els.grantHelp.textContent = collaboratorHint();
     }
@@ -306,6 +351,25 @@
       return updateJson(token, existing[0].id, value).then(function () {
         return existing[0].id;
       });
+    });
+  }
+
+  function anonymousDashboardPayload(generation) {
+    return fetch("fixtures/anonymous/dashboard.json", { cache: "no-store" }).then(function (response) {
+      if (!response.ok) {
+        throw new Error("The anonymous dashboard fixture could not be read.");
+      }
+      return response.json();
+    }).then(function (payload) {
+      payload.generation = generation;
+      payload.published_at = new Date().toISOString();
+      if (generation !== "anon-1" && payload.devices && payload.devices[0]) {
+        payload.devices[0].battery = 81;
+      }
+      if (generation !== "anon-1" && payload.series && payload.series[0] && payload.series[0].y) {
+        payload.series[0].y[payload.series[0].y.length - 1] = 21.9;
+      }
+      return payload;
     });
   }
 
@@ -471,6 +535,61 @@
       disconnectedUi();
       showBanner(els.driveError, els.driveErrorText, error.message || "Google sign-in failed.");
       record("Connect", "fail", error.message || "Google sign-in failed.");
+    });
+  }
+
+  function createAnonymousDashboard() {
+    clearMessages();
+    var token = tokenState.accessToken;
+    return ensureFolder(token, ANON_FOLDER_NAME).then(function (folderId) {
+      return anonymousDashboardPayload("anon-1").then(function (payload) {
+        return ensureJson(token, "dashboard.json", folderId, payload).then(function (fileId) {
+          created.anonymousId = fileId;
+          saveAnonymousStore({
+            folderId: folderId,
+            fileId: fileId,
+            hubUrl: anonymousHubUrl(fileId),
+          });
+          showCreated();
+          connectedUi();
+          showBanner(els.driveOk, els.driveOkText, "Anonymous dashboard.json is ready and still private. Share only that file, then open the anonymous Hub URL.");
+          record("Create anonymous dashboard", "pass", "dashboard " + fileId + "; folder " + folderId);
+        });
+      });
+    }).catch(function (error) {
+      showBanner(els.driveError, els.driveErrorText, error.message || "The anonymous dashboard could not be created.");
+      record("Create anonymous dashboard", "fail", error.message || "Drive write failed.");
+    });
+  }
+
+  function updateAnonymousDashboard() {
+    clearMessages();
+    var fileId = created.anonymousId || anonymousStored().fileId || "";
+    return metadata(tokenState.accessToken, fileId).then(function (before) {
+      return anonymousDashboardPayload("anon-2").then(function (payload) {
+        return updateJson(tokenState.accessToken, fileId, payload).then(function (updated) {
+          return metadata(tokenState.accessToken, fileId).then(function (after) {
+            return downloadJson(tokenState.accessToken, fileId).then(function (body) {
+              var sameId = before.id === after.id && updated.id === fileId;
+              if (!sameId || body.generation !== "anon-2") {
+                throw new Error("The anonymous in-place update did not keep the same file id and new generation.");
+              }
+              showDashboard({
+                generation: body.generation,
+                published_at: body.published_at,
+                gateway_name: body.status && body.status.gateway_name,
+                experiments: Array.isArray(body.experiments && body.experiments.experiments) ? body.experiments.experiments.length : 0,
+                files: Array.isArray(body.files && body.files.files) ? body.files.files.length : 0,
+              }, "Updated anonymous dashboard.");
+              showBanner(els.driveOk, els.driveOkText, "Anonymous dashboard.json kept file id " + after.id + " and now reads generation anon-2.");
+              record("Update anonymous dashboard", "pass", "File id " + after.id + " stayed the same. Generation is anon-2.");
+            });
+          });
+        });
+      });
+    }).catch(function (error) {
+      showBanner(els.driveError, els.driveErrorText, error.message || "The anonymous dashboard could not be updated.");
+      record("Update anonymous dashboard", "fail", error.message || "Drive update failed.");
     });
   }
 
@@ -673,6 +792,7 @@
     created.folderId = saved.folderId || "";
     created.dashboardId = saved.dashboardId || dashboardId;
     created.fileIds = Array.isArray(saved.fileIds) ? saved.fileIds : [];
+    created.anonymousId = anonymousStored().fileId || "";
     showCreated();
     if (window.OutpostHubDrive.isConfigured()) {
       window.OutpostHubDrive.loadGis().catch(function () {});
@@ -682,6 +802,12 @@
     els.create.addEventListener("click", createSynthetic);
     els.update.addEventListener("click", updateDashboard);
     els.readCreated.addEventListener("click", readCreated);
+    if (els.createAnonymous) {
+      els.createAnonymous.addEventListener("click", createAnonymousDashboard);
+    }
+    if (els.updateAnonymous) {
+      els.updateAnonymous.addEventListener("click", updateAnonymousDashboard);
+    }
     els.probe.addEventListener("click", probeDashboard);
     els.pickDashboard.addEventListener("click", pickDashboard);
     els.pickFiles.addEventListener("click", pickFiles);

@@ -17,7 +17,7 @@ This file records the Outpost Hub application-authorization check. Gateway publi
 - Repository: local `main` with no commits and no remote yet
 - GitHub Pages: not published
 
-Opening the local preview renders the bundled sample and does not contact Google until Connect. The access token stays in memory for the page session. A refresh or a new browser starts signed out. Connect again. A later Connect can reuse a previous `drive.file` file grant.
+Opening the local preview renders the bundled sample. When the viewer client id is present, the page loads Google Identity Services, which contacts Google. Authentication and Drive API requests wait until Connect. The access token stays in memory for the page session. A refresh or a new browser starts signed out. Connect again. A later Connect can reuse a previous `drive.file` file grant.
 
 ## Live viewer checks
 
@@ -42,7 +42,7 @@ The later synthetic investigation showed a simpler collaborator path for Hub-cre
 | Check | Result |
 | --- | --- |
 | Local sample render | Pass. Generation `sample-1`, gateway Sample Gateway, experiment Bench, `BEAM001/reading.csv` and `BEAM002/reading.csv`. |
-| Page open contacts Google | Pass. GIS loads after the viewer client id is present. Connect starts sign-in. |
+| Page open contacts Google | Pass. GIS loads after the viewer client id is present, which contacts Google. Connect starts sign-in. Drive API requests wait until a folder or files are opened. |
 | Connect without viewer config | Pass. Connect stays disabled until a viewer client id is set. |
 | Narrow viewport | Pass. At 390px the connection facts stack and the top bar wraps. |
 

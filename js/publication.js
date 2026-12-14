@@ -90,6 +90,90 @@
     };
   }
 
+  function parseDashboard(payload) {
+    if (!isObject(payload) || payload.schema !== 1 || payload.kind !== "anonymous-dashboard") {
+      return { available: false, error: "The dashboard publication is missing or unreadable." };
+    }
+    if (!isObject(payload.status) || !isObject(payload.experiments) || !isObject(payload.files)) {
+      return { available: false, error: "The dashboard publication is missing or unreadable." };
+    }
+
+    var experimentRows = [];
+    var experimentList = Array.isArray(payload.experiments.experiments) ? payload.experiments.experiments : [];
+    for (var i = 0; i < experimentList.length; i += 1) {
+      var item = experimentList[i];
+      if (!isObject(item) || !item.name) {
+        continue;
+      }
+      var devices = Array.isArray(item.devices) ? item.devices : [];
+      experimentRows.push({
+        name: asText(item.name),
+        status: asText(item.status),
+        devices: devices.map(asText).join(", "),
+      });
+    }
+
+    var fileRows = [];
+    var fileList = Array.isArray(payload.files.files) ? payload.files.files : [];
+    for (var j = 0; j < fileList.length; j += 1) {
+      var file = fileList[j];
+      if (!isObject(file) || !file.path) {
+        continue;
+      }
+      fileRows.push({
+        path: asText(file.path),
+        bytes: file.bytes,
+      });
+    }
+
+    var batteryRows = [];
+    var deviceList = Array.isArray(payload.devices) ? payload.devices : [];
+    for (var d = 0; d < deviceList.length; d += 1) {
+      var device = deviceList[d];
+      if (!isObject(device) || !device.id) {
+        continue;
+      }
+      batteryRows.push({
+        id: asText(device.id),
+        battery: device.battery,
+      });
+    }
+
+    var seriesRows = [];
+    var seriesList = Array.isArray(payload.series) ? payload.series : [];
+    for (var s = 0; s < seriesList.length; s += 1) {
+      var series = seriesList[s];
+      if (!isObject(series)) {
+        continue;
+      }
+      var xs = Array.isArray(series.x) ? series.x : [];
+      var ys = Array.isArray(series.y) ? series.y : [];
+      seriesRows.push({
+        experiment: asText(series.experiment),
+        device: asText(series.device),
+        points: Math.min(xs.length, ys.length),
+        last: ys.length ? ys[ys.length - 1] : "",
+      });
+    }
+
+    return {
+      available: true,
+      schema: 1,
+      workspace: asText(payload.workspace),
+      generation: asText(payload.generation),
+      published_at: asText(payload.published_at),
+      service: asText(payload.service),
+      gateway_name: asText(payload.status.gateway_name),
+      collection: asText(payload.status.collection),
+      drive: asText(payload.status.drive),
+      last_file: asText(payload.status.last_file),
+      experiments: experimentRows,
+      files: fileRows,
+      batteries: batteryRows,
+      series: seriesRows,
+    };
+  }
+
   function fetchJson(url) {
     return fetch(url, { cache: "no-store" }).then(function (response) {
       if (!response.ok) {
@@ -127,6 +211,7 @@
 
   root.OutpostHubPublication = {
     parsePublication: parsePublication,
+    parseDashboard: parseDashboard,
     loadSample: loadSample,
     safeRelativePath: safeRelativePath,
   };

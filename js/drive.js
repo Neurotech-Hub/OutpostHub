@@ -32,6 +32,7 @@
       driveClientId: String(saved.driveClientId || base.driveClientId || "").trim(),
       pickerApiKey: String(saved.pickerApiKey || base.pickerApiKey || "").trim(),
       pickerAppId: String(saved.pickerAppId || base.pickerAppId || "").trim(),
+      driveApiKey: String(saved.driveApiKey || base.driveApiKey || "").trim(),
     };
   }
 
@@ -40,6 +41,7 @@
       driveClientId: String((next && next.driveClientId) || "").trim(),
       pickerApiKey: String((next && next.pickerApiKey) || "").trim(),
       pickerAppId: String((next && next.pickerAppId) || "").trim(),
+      driveApiKey: String((next && next.driveApiKey) || "").trim(),
     };
     localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
     return cfg;
