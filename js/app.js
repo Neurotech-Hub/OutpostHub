@@ -634,6 +634,10 @@
       window.OutpostHubAnonymous.start();
       return;
     }
+    if (window.OutpostHubPublic && window.OutpostHubPublic.isRequested()) {
+      window.OutpostHubPublic.start();
+      return;
+    }
     disconnectedUi();
     refreshSetup();
     var redirected = window.OutpostHubDrive.readRedirectResult();
