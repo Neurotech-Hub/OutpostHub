@@ -1,226 +1,333 @@
-/* Publication reader for the Outpost Hub viewer.
-   Parses the Gateway sample layout. Remote strings are treated as text. */
+/* Reads one published dashboard.json: schema 2, kind "outpost-dashboard".
+   Anything else is refused. The shape is described in docs/dashboard-schema.md.
+   Remote strings stay text, numbers are checked, and a section the Gateway
+   could not read arrives as null and is named in unavailable.
+
+     OutpostHubPublication.parse(payload) -> { available: true, ... } or
+                                             { available: false, error } */
 (function (root) {
+  var SCHEMA = 2;
+  var KIND = "outpost-dashboard";
+  var STATES = { ok: true, idle: true, warn: true, error: true };
+
   function isObject(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
   }
 
-  function asText(value) {
+  function text(value) {
     return value == null ? "" : String(value);
   }
 
-  function safeRelativePath(path) {
-    if (typeof path !== "string" || !path) {
-      return null;
-    }
-    if (path.charAt(0) === "/" || path.indexOf("\\") !== -1) {
-      return null;
-    }
-    var parts = path.split("/");
-    for (var i = 0; i < parts.length; i += 1) {
-      if (!parts[i] || parts[i] === "." || parts[i] === "..") {
-        return null;
-      }
-    }
-    return path;
+  function number(value) {
+    return typeof value === "number" && isFinite(value) ? value : null;
   }
 
-  function parsePublication(manifest, status, experiments, files) {
-    if (!isObject(manifest) || !isObject(status) || !isObject(experiments) || !isObject(files)) {
-      return { available: false, error: "The publication files are missing or unreadable." };
-    }
-    if (manifest.schema !== 1) {
-      return { available: false, error: "This publication schema is not supported." };
-    }
+  function list(value) {
+    return Array.isArray(value) ? value : [];
+  }
 
-    var snapshots = isObject(manifest.snapshots) ? manifest.snapshots : {};
-    var statusPath = safeRelativePath(snapshots.status);
-    var experimentsPath = safeRelativePath(snapshots.experiments);
-    var filesPath = safeRelativePath(snapshots.files);
-    if (!statusPath || !experimentsPath || !filesPath) {
-      return { available: false, error: "The manifest snapshot paths are missing or invalid." };
-    }
+  function own(object, key) {
+    return Object.prototype.hasOwnProperty.call(object, key);
+  }
 
-    var experimentRows = [];
-    var experimentList = Array.isArray(experiments.experiments) ? experiments.experiments : [];
-    for (var i = 0; i < experimentList.length; i += 1) {
-      var item = experimentList[i];
-      if (!isObject(item) || !item.name) {
-        continue;
-      }
-      var devices = Array.isArray(item.devices) ? item.devices : [];
-      experimentRows.push({
-        name: asText(item.name),
-        status: asText(item.status),
-        devices: devices.map(asText).join(", "),
-      });
-    }
+  // A map from remote keys, safe for keys such as "__proto__".
+  function table() {
+    return Object.create(null);
+  }
 
-    var fileRows = [];
-    var fileList = Array.isArray(files.files) ? files.files : [];
-    for (var j = 0; j < fileList.length; j += 1) {
-      var file = fileList[j];
-      if (!isObject(file) || !file.path) {
-        continue;
-      }
-      fileRows.push({
-        path: asText(file.path),
-        bytes: file.bytes,
-      });
+  function status(value) {
+    if (!isObject(value)) {
+      return null;
     }
-
+    var health = isObject(value.health) ? value.health : {};
+    var disk = isObject(value.disk) ? number(value.disk.percent_used) : null;
+    var version = isObject(value.version) ? text(value.version.app) : "";
     return {
-      available: true,
-      schema: 1,
-      workspace: asText(manifest.workspace),
-      generation: asText(manifest.generation),
-      published_at: asText(manifest.published_at),
-      service: asText(manifest.service),
-      snapshots: {
-        status: statusPath,
-        experiments: experimentsPath,
-        files: filesPath,
+      health: {
+        state: STATES[health.state] ? health.state : "idle",
+        label: text(health.label) || "Unknown",
       },
-      gateway_name: asText(status.gateway_name),
-      collection: asText(status.collection),
-      drive: asText(status.drive),
-      last_file: asText(status.last_file),
-      experiments: experimentRows,
-      files: fileRows,
+      diskPercent: disk == null ? null : Math.max(0, Math.min(100, disk * 100)),
+      version: version,
     };
   }
 
-  function parseDashboard(payload) {
-    if (!isObject(payload) || payload.schema !== 1 || payload.kind !== "anonymous-dashboard") {
-      return { available: false, error: "The dashboard publication is missing or unreadable." };
-    }
-    if (!isObject(payload.status) || !isObject(payload.experiments) || !isObject(payload.files)) {
-      return { available: false, error: "The dashboard publication is missing or unreadable." };
-    }
-
-    var experimentRows = [];
-    var experimentList = Array.isArray(payload.experiments.experiments) ? payload.experiments.experiments : [];
-    for (var i = 0; i < experimentList.length; i += 1) {
-      var item = experimentList[i];
-      if (!isObject(item) || !item.name) {
-        continue;
+  // Names as the Gateway lists them: trimmed, a string read as one name, and a
+  // repeat ignoring case dropped so the first spelling stays.
+  function names(value) {
+    var seen = {};
+    var raw = typeof value === "string" ? [value] : list(value);
+    return raw.map(function (name) {
+      return text(name).trim();
+    }).filter(function (name) {
+      var key = name.toLowerCase();
+      if (!name || seen[key]) {
+        return false;
       }
-      var devices = Array.isArray(item.devices) ? item.devices : [];
-      experimentRows.push({
-        id: asText(item.id) || asText(item.name),
-        name: asText(item.name),
-        status: asText(item.status),
-        devices: devices.map(asText).join(", "),
-        deviceList: devices.map(asText),
-      });
-    }
+      seen[key] = true;
+      return true;
+    });
+  }
 
-    var fileRows = [];
-    var fileList = Array.isArray(payload.files.files) ? payload.files.files : [];
-    for (var j = 0; j < fileList.length; j += 1) {
-      var file = fileList[j];
-      if (!isObject(file) || !file.path) {
-        continue;
-      }
-      fileRows.push({
-        path: asText(file.path),
-        bytes: file.bytes,
-      });
-    }
+  function experiments(value) {
+    return list(value).filter(function (row) {
+      return isObject(row) && row.id && row.name;
+    }).map(function (row) {
+      return {
+        id: text(row.id),
+        name: text(row.name),
+        experimenters: names(row.experimenter),
+        start: number(row.start),
+        expiry: number(row.expiry),
+        devices: list(row.devices).map(text).filter(Boolean),
+        plotType: text(row.plot_type),
+        status: text(row.status),
+      };
+    });
+  }
 
-    var batteryRows = [];
-    var deviceList = Array.isArray(payload.devices) ? payload.devices : [];
-    for (var d = 0; d < deviceList.length; d += 1) {
-      var device = deviceList[d];
-      if (!isObject(device) || !device.id) {
-        continue;
-      }
-      batteryRows.push({
-        id: asText(device.id),
-        battery: device.battery,
-      });
-    }
-
-    var seriesRows = [];
-    var seriesList = Array.isArray(payload.series) ? payload.series : [];
-    for (var s = 0; s < seriesList.length; s += 1) {
-      var series = seriesList[s];
-      if (!isObject(series)) {
-        continue;
-      }
-      var xs = Array.isArray(series.x) ? series.x : [];
-      var ys = Array.isArray(series.y) ? series.y : [];
-      var count = Math.min(xs.length, ys.length);
-      seriesRows.push({
-        experiment: asText(series.experiment),
-        device: asText(series.device),
-        points: count,
-        last: ys.length ? ys[ys.length - 1] : "",
-        times: xs.slice(0, count).map(asText),
-        values: ys.slice(0, count).map(function (value) {
-          var number = Number(value);
-          return typeof value === "number" && isFinite(number) ? number : null;
+  function devices(value) {
+    return list(value).filter(function (row) {
+      return isObject(row) && row.device;
+    }).map(function (row) {
+      return {
+        device: text(row.device),
+        deviceId: text(row.device_id),
+        battery: number(row.battery_level),
+        lastConnected: number(row.last_connected),
+        batteryHistory: list(row.battery_history).filter(isObject).map(function (point) {
+          return { t: number(point.t), level: number(point.level) };
+        }).filter(function (point) {
+          return point.t != null && point.level != null;
         }),
+      };
+    });
+  }
+
+  function plotTypes(value) {
+    return list(value).filter(function (row) {
+      return isObject(row) && row.id;
+    }).map(function (row) {
+      return { id: text(row.id), name: text(row.name) };
+    });
+  }
+
+  function plotColumns(value) {
+    return list(value).filter(function (col) {
+      return isObject(col) && col.key;
+    }).map(function (col) {
+      return {
+        key: text(col.key),
+        plot: col.plot === "bar" ? "bar" : "line",
+        axis: col.axis === "right" ? "right" : "left",
+      };
+    });
+  }
+
+  function plots(value) {
+    return list(value).filter(function (plot) {
+      return isObject(plot) && plot.kind === "time";
+    }).map(function (plot) {
+      return {
+        id: text(plot.id),
+        title: text(plot.title),
+        width: plot.width === "half" ? "half" : "full",
+        columns: plotColumns(plot.series),
+      };
+    }).filter(function (plot) {
+      return plot.columns.length > 0;
+    });
+  }
+
+  function points(value) {
+    if (!isObject(value)) {
+      return null;
+    }
+    var x = list(value.x).map(number);
+    var mean = list(value.mean).map(number);
+    var min = list(value.min).map(number);
+    var max = list(value.max).map(number);
+    var n = list(value.n).map(number);
+    var count = Math.min(x.length, mean.length, min.length, max.length, n.length);
+    var out = { x: [], mean: [], min: [], max: [], n: [] };
+    for (var i = 0; i < count; i += 1) {
+      if (x[i] == null) {
+        continue;
+      }
+      out.x.push(x[i]);
+      out.mean.push(mean[i]);
+      out.min.push(min[i]);
+      out.max.push(max[i]);
+      out.n.push(n[i]);
+    }
+    return out.x.length ? out : null;
+  }
+
+  function seriesEntry(value) {
+    var labels = table();
+    var byDevice = table();
+    if (isObject(value.labels)) {
+      Object.keys(value.labels).forEach(function (device) {
+        labels[device] = text(value.labels[device]) || device;
       });
     }
+    if (isObject(value.devices)) {
+      Object.keys(value.devices).forEach(function (device) {
+        var columns = value.devices[device];
+        if (!isObject(columns)) {
+          return;
+        }
+        var kept = table();
+        var any = false;
+        Object.keys(columns).forEach(function (key) {
+          var read = points(columns[key]);
+          if (read) {
+            kept[key] = read;
+            any = true;
+          }
+        });
+        if (any) {
+          byDevice[device] = kept;
+        }
+      });
+    }
+    return {
+      plots: plots(value.plots),
+      labels: labels,
+      step: number(value.step),
+      devices: byDevice,
+    };
+  }
 
+  function series(value) {
+    var out = table();
+    Object.keys(value).forEach(function (id) {
+      if (isObject(value[id])) {
+        out[id] = seriesEntry(value[id]);
+      }
+    });
+    return out;
+  }
+
+  function files(value) {
+    return {
+      devices: list(value.devices).filter(function (row) {
+        return isObject(row) && row.device;
+      }).map(function (row) {
+        return {
+          device: text(row.device),
+          count: number(row.count) || 0,
+          totalSize: number(row.total_size) || 0,
+          latestMtime: number(row.latest_mtime),
+        };
+      }),
+      recent: list(value.recent).filter(function (row) {
+        return isObject(row) && row.path;
+      }).map(function (row) {
+        return {
+          path: text(row.path),
+          device: text(row.device),
+          size: number(row.size),
+          modified: text(row.mtime_iso),
+          kind: text(row.kind),
+        };
+      }),
+    };
+  }
+
+  function parse(payload) {
+    if (!isObject(payload) || payload.schema !== SCHEMA || payload.kind !== KIND) {
+      return { available: false, error: "This file is not an Outpost dashboard this Hub can read." };
+    }
+    var gateway = isObject(payload.gateway) ? payload.gateway : {};
+    if (!gateway.id) {
+      return { available: false, error: "The dashboard does not name its Gateway." };
+    }
     return {
       available: true,
-      schema: 1,
-      workspace: asText(payload.workspace),
-      generation: asText(payload.generation),
-      published_at: asText(payload.published_at),
-      service: asText(payload.service),
-      gateway_name: asText(payload.status.gateway_name),
-      collection: asText(payload.status.collection),
-      drive: asText(payload.status.drive),
-      last_file: asText(payload.status.last_file),
-      experiments: experimentRows,
-      files: fileRows,
-      batteries: batteryRows,
-      series: seriesRows,
+      generation: text(payload.generation),
+      publishedAt: text(payload.published_at),
+      checkedAt: text(payload.checked_at),
+      service: text(payload.service),
+      gateway: { id: text(gateway.id), name: text(gateway.name) },
+      status: status(payload.status),
+      experiments: Array.isArray(payload.experiments) ? experiments(payload.experiments) : null,
+      devices: Array.isArray(payload.devices) ? devices(payload.devices) : null,
+      plotTypes: plotTypes(payload.plot_types),
+      series: isObject(payload.series) ? series(payload.series) : null,
+      files: isObject(payload.files) ? files(payload.files) : null,
+      unavailable: list(payload.unavailable).map(text),
     };
   }
 
-  function fetchJson(url) {
-    return fetch(url, { cache: "no-store" }).then(function (response) {
-      if (!response.ok) {
-        throw new Error("The bundled sample could not be read.");
+  // The display label for a device folder: the experiment's label, then the
+  // device id the Gateway reported, then the folder.
+  function labelOf(publication, device, experimentId) {
+    var entry = publication.series && experimentId && own(publication.series, experimentId) ? publication.series[experimentId] : null;
+    if (entry && entry.labels[device]) {
+      return entry.labels[device];
+    }
+    var row = deviceRow(publication, device);
+    return (row && row.deviceId) || device;
+  }
+
+  function deviceRow(publication, device) {
+    var rows = publication.devices || [];
+    for (var i = 0; i < rows.length; i += 1) {
+      if (rows[i].device === device) {
+        return rows[i];
       }
-      return response.json();
+    }
+    return null;
+  }
+
+  // Each experimenter on the published experiments with how many they are on,
+  // in name order. A name is matched ignoring case; the first spelling wins.
+  function people(publication) {
+    var byKey = table();
+    (publication.experiments || []).forEach(function (experiment) {
+      experiment.experimenters.forEach(function (name) {
+        var key = name.toLowerCase();
+        if (!byKey[key]) {
+          byKey[key] = { name: name, count: 0 };
+        }
+        byKey[key].count += 1;
+      });
+    });
+    return Object.keys(byKey).sort(function (a, b) {
+      return a < b ? -1 : a > b ? 1 : byKey[a].name < byKey[b].name ? -1 : 1;
+    }).map(function (key) {
+      return byKey[key];
     });
   }
 
-  function loadSample() {
-    var base = "fixtures/sample/";
-    return fetchJson(base + "manifest.json").then(function (manifest) {
-      var parsed = parsePublication(manifest, {}, {}, {});
-      if (!parsed.available && parsed.error !== "The publication files are missing or unreadable.") {
-        return parsed;
-      }
-      var snapshots = isObject(manifest.snapshots) ? manifest.snapshots : {};
-      var statusPath = safeRelativePath(snapshots.status);
-      var experimentsPath = safeRelativePath(snapshots.experiments);
-      var filesPath = safeRelativePath(snapshots.files);
-      if (!statusPath || !experimentsPath || !filesPath) {
-        return { available: false, error: "The manifest snapshot paths are missing or invalid." };
-      }
-      return Promise.all([
-        fetchJson(base + statusPath),
-        fetchJson(base + experimentsPath),
-        fetchJson(base + filesPath),
-      ]).then(function (parts) {
-        return parsePublication(manifest, parts[0], parts[1], parts[2]);
+  function experimentsOf(publication, name) {
+    var key = String(name || "").trim().toLowerCase();
+    return (publication.experiments || []).filter(function (experiment) {
+      return key && experiment.experimenters.some(function (item) {
+        return item.toLowerCase() === key;
       });
-    }).catch(function () {
-      return { available: false, error: "The bundled sample is missing." };
     });
+  }
+
+  function filesOf(publication, device) {
+    var rows = (publication.files && publication.files.devices) || [];
+    for (var i = 0; i < rows.length; i += 1) {
+      if (rows[i].device === device) {
+        return rows[i];
+      }
+    }
+    return null;
   }
 
   root.OutpostHubPublication = {
-    parsePublication: parsePublication,
-    parseDashboard: parseDashboard,
-    loadSample: loadSample,
-    safeRelativePath: safeRelativePath,
+    SCHEMA: SCHEMA,
+    KIND: KIND,
+    parse: parse,
+    labelOf: labelOf,
+    deviceRow: deviceRow,
+    filesOf: filesOf,
+    people: people,
+    experimentsOf: experimentsOf,
   };
 })(window);

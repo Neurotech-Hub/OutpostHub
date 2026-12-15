@@ -1,0 +1,2602 @@
+/* Reusable components. Each block has a matching macro in templates/macros/
+   (ui.html or forms.html); pages compose these and add no styling of their
+   own beyond layout in pages.css. Components read the semantic tokens from
+   tokens.css only. /dev/styleguide shows every block in every state. */
+
+/* ---------------------------------------------------------------------- card */
+
+.card {
+  min-width: 0;
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  min-height: 3.5rem;
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--border);
+}
+
+.card__title {
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.card__aside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* A <details> card: the head is the summary and toggles the rest. */
+.card--collapsible > .card__head {
+  list-style: none;
+  cursor: pointer;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.card--collapsible > .card__head::-webkit-details-marker {
+  display: none;
+}
+
+.card--collapsible:not([open]) > .card__head {
+  border-bottom: 0;
+  border-radius: var(--radius-lg);
+}
+
+.card--collapsible > .card__head:hover .card__title {
+  color: var(--color-accent-fg);
+}
+
+.card__chevron {
+  display: inline-flex;
+  color: var(--color-text-muted);
+  transition: transform var(--duration) var(--ease);
+}
+
+.card--collapsible[open] .card__chevron {
+  transform: rotate(180deg);
+}
+
+/* Control strip between the head and the body (filters, sort). */
+.card__bar {
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--border);
+}
+
+.card__body {
+  padding: var(--space-5);
+}
+
+/* Tables and code blocks run edge to edge. */
+.card--flush > .card__body {
+  padding: 0;
+}
+
+.card--flush > .card__body:last-child {
+  overflow: hidden;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.card__foot {
+  padding: var(--space-3) var(--space-5);
+  border-top: var(--border);
+}
+
+/* A padded block after the table of a flush card. */
+.card__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-top: var(--border);
+}
+
+@media (max-width: 640px) {
+  .card__head,
+  .card__bar,
+  .card__foot {
+    padding-inline: var(--space-4);
+  }
+
+  .card__body,
+  .card__section {
+    padding: var(--space-4);
+  }
+}
+
+/* ---------------------------------------------------------------------- stat */
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.stat__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.stat__value {
+  color: var(--color-text);
+  font-size: var(--text-stat);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.stat__value--unknown {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-semibold);
+}
+
+.stat__note {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+/* KPI card: a one-line label, the value with a short neutral delta badge,
+   then a short note. */
+.stat--kpi {
+  gap: var(--space-1);
+}
+
+.stat__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.stat__label {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stat__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.stat__icon .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.stat--kpi .stat__row {
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-3);
+}
+
+.stat__delta {
+  flex: none;
+}
+
+/* ------------------------------------------------------------------ KPI grid */
+
+/* A row of KPI cards: untitled ui.card around ui.stat(label=...), each with
+   a .kpi-foot footer. The outer .kpi-grid is the size container;
+   .kpi-grid__cards holds the cards. Three across when the row is at least
+   48rem wide; narrower, one per line, each laid out in a single row (icon
+   tile, label over note, value at the right). Cards share one height and
+   their footers line up. */
+.kpi-grid {
+  container: kpi-grid / inline-size;
+}
+
+.kpi-grid__cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.kpi-grid__cards > .card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.kpi-grid__cards > .card > .card__body {
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Wide KPI card: the metric stays on the left. The body, down to the
+   footer, carries a faint background graphic, faded in from the left the
+   way the sidebar fades its topographic pattern. */
+.kpi-card {
+  position: relative;
+  min-height: 7.5rem;
+}
+
+.kpi-grid .kpi-card .stat--kpi {
+  position: relative;
+  z-index: 1;
+}
+
+.kpi-grid .stat--kpi .stat__value {
+  font-size: var(--text-kpi);
+}
+
+.kpi-art {
+  position: absolute;
+  z-index: 0;
+  inset: calc(-1 * var(--space-5));
+  background-position: right center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  opacity: var(--kpi-art-opacity);
+  -webkit-mask-image: var(--kpi-art-fade);
+  mask-image: var(--kpi-art-fade);
+  pointer-events: none;
+}
+
+.kpi-art--nodes {
+  background-image: var(--kpi-art-nodes);
+}
+
+.kpi-art--transfers {
+  background-image: var(--kpi-art-transfers);
+}
+
+.kpi-art--experiments {
+  background-image: var(--kpi-art-experiments);
+}
+
+@container kpi-grid (min-width: 48rem) {
+  .kpi-grid__cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+@container kpi-grid (max-width: 47.99rem) {
+  .kpi-card {
+    min-height: 0;
+  }
+
+  .kpi-art {
+    display: none;
+  }
+
+  .kpi-grid .stat--kpi {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "label row"
+      "note row";
+    align-items: center;
+    gap: 0.125rem var(--space-4);
+  }
+
+  .kpi-grid .stat__head {
+    display: contents;
+  }
+
+  .kpi-grid .stat__label {
+    grid-area: label;
+    align-self: end;
+  }
+
+  .kpi-grid .stat__row {
+    grid-area: row;
+    justify-content: flex-end;
+  }
+
+  .kpi-grid .stat__note {
+    grid-area: note;
+    align-self: start;
+  }
+}
+
+/* The time window on the left; a link to the data, when the card has one, on the right.
+   The small button sets the height, so a footer with only the tag matches. */
+.kpi-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--control-height-sm);
+}
+
+/* -------------------------------------------------------------------- banner */
+
+.banner {
+  --banner-fg: var(--color-info);
+  --banner-bg: var(--color-info-soft);
+  --banner-edge: var(--color-info-edge);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--banner-edge);
+  border-radius: var(--radius-md);
+  background: var(--banner-bg);
+}
+
+.banner--ok {
+  --banner-fg: var(--color-ok);
+  --banner-bg: var(--color-ok-soft);
+  --banner-edge: var(--color-ok-edge);
+}
+
+.banner--warn {
+  --banner-fg: var(--color-warn);
+  --banner-bg: var(--color-warn-soft);
+  --banner-edge: var(--color-warn-edge);
+}
+
+.banner--error {
+  --banner-fg: var(--color-error);
+  --banner-bg: var(--color-error-soft);
+  --banner-edge: var(--color-error-edge);
+}
+
+.banner__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--banner-fg);
+}
+
+.banner__icon .icon {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.banner__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.banner__title {
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.banner__text {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.banner__title + .banner__text {
+  margin-top: var(--space-1);
+}
+
+.banner__text > * + * {
+  margin-top: var(--space-2);
+}
+
+.banner__text code {
+  background: var(--color-canvas);
+}
+
+/* --------------------------------------------------------------- empty state */
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 44rem;
+  padding: var(--space-6) var(--space-5);
+}
+
+.empty::before {
+  content: "";
+  width: 2rem;
+  height: 4px;
+  margin-bottom: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+}
+
+.empty--error::before {
+  background: var(--color-error);
+}
+
+.empty--warn::before {
+  background: var(--color-warn);
+}
+
+.empty__title {
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.empty__text {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+@media (max-width: 640px) {
+  .empty {
+    padding: var(--space-5) var(--space-4);
+  }
+}
+
+/* Inside a padded card body the body already supplies most of the room. */
+.card:not(.card--flush) .empty {
+  padding: var(--space-2) 0;
+}
+
+/* ----------------------------------------------------------------------- tag */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.0625rem var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-hover);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.tag--accent {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-fg);
+}
+
+/* Legend for rows received in the last 30 minutes. Same breath as the row. */
+.tag--recent {
+  animation: recent-tag 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes recent-tag {
+  from {
+    background: var(--color-surface-hover);
+    color: var(--color-text-secondary);
+  }
+  to {
+    background: var(--color-recent-fill);
+    color: var(--color-accent-fg);
+  }
+}
+
+/* Provisional things: columns missing from the registry. */
+.tag--dashed {
+  border-color: var(--color-border-strong);
+  border-style: dashed;
+  background: transparent;
+}
+
+/* A tag that opens what it names (an experiment). Names keep their case and
+   are cut short with an ellipsis; the title holds the whole name. */
+.tag--link {
+  display: inline-block;
+  max-width: 12rem;
+  overflow: hidden;
+  color: var(--color-accent-fg);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+.tag--link:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-fg);
+}
+
+/* Tags after a name or path, wrapping as a unit when the line is full. */
+.chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  max-width: 100%;
+  margin-left: var(--space-2);
+  vertical-align: middle;
+}
+
+/* Stacked rows are narrow: the tags take their own line under the name. */
+@media (max-width: 640px) {
+  .table--stack .chips {
+    display: flex;
+    margin: var(--space-1) 0 0;
+  }
+}
+
+/* --------------------------------------------------------------------- badge */
+
+.badge {
+  --badge-fg: var(--color-text-secondary);
+  --badge-bg: var(--color-surface-hover);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.125rem 0.625rem;
+  border-radius: var(--radius-full);
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.badge--ok {
+  --badge-fg: var(--color-ok);
+  --badge-bg: var(--color-ok-soft);
+}
+
+.badge--warn {
+  --badge-fg: var(--color-warn);
+  --badge-bg: var(--color-warn-soft);
+}
+
+.badge--error {
+  --badge-fg: var(--color-error);
+  --badge-bg: var(--color-error-soft);
+}
+
+.badge--info {
+  --badge-fg: var(--color-info);
+  --badge-bg: var(--color-info-soft);
+}
+
+/* File type on a Data row. Neutral: the text names the kind. */
+.kind {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  padding: 0 0.375rem;
+  border: var(--border);
+  border-radius: var(--radius-xs);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+}
+
+.kind--other {
+  border-style: dashed;
+  color: var(--color-text-muted);
+}
+
+/* -------------------------------------------------------------------- status */
+
+/* A dot beside a label. Idle is a ring, so it differs without color. */
+.status {
+  --status-color: var(--color-idle);
+  --status-soft: var(--color-idle-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+.status::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 2px solid var(--status-color);
+  border-radius: var(--radius-full);
+  background: var(--status-color);
+  box-shadow: 0 0 0 3px var(--status-soft);
+}
+
+.status--ok {
+  --status-color: var(--color-ok);
+  --status-soft: var(--color-ok-soft);
+}
+
+.status--warn {
+  --status-color: var(--color-warn);
+  --status-soft: var(--color-warn-soft);
+}
+
+.status--error {
+  --status-color: var(--color-error);
+  --status-soft: var(--color-error-soft);
+}
+
+.status--idle::before {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Experiment state. A named chip, so a derived window state reads apart
+   from the gateway health orb. Active carries the ok fill; the other
+   states stay on the quiet fill and the muted text. */
+.exp-state {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.0625rem 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-hover);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.exp-state--active {
+  background: var(--color-ok-soft);
+  color: var(--color-ok);
+}
+
+/* --------------------------------------------------------------------- meter */
+
+/* Neutral on purpose: battery and disk readings are not alerts. */
+.meter {
+  display: block;
+  width: 100%;
+  height: 0.375rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-hover);
+  overflow: hidden;
+}
+
+.meter::before {
+  content: "";
+  display: block;
+  width: var(--meter, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-text-secondary);
+}
+
+.meter-reading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.meter-reading .meter {
+  width: 3.5rem;
+}
+
+button.meter-reading--history {
+  margin: 0;
+  padding: var(--space-1);
+  margin-inline: calc(-1 * var(--space-1));
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.meter-reading--history:hover,
+button.meter-reading--history[aria-expanded="true"] {
+  background: var(--color-surface-hover);
+}
+
+button.meter-reading--history:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 0;
+}
+
+.battery-spark {
+  margin-top: var(--space-2);
+  color: var(--chart-series-1);
+}
+
+.battery-spark svg {
+  display: block;
+  width: 100%;
+  height: 3.5rem;
+}
+
+/* --------------------------------------------------------------------- gauge */
+
+/* A ring for a 0-100 reading. The CSS ring is the placeholder; a script may
+   draw a Plotly donut into .gauge__plot in its place. */
+.gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.gauge__plot {
+  width: 10rem;
+  height: 10rem;
+}
+
+.gauge__ring {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: conic-gradient(var(--chart-series-1) var(--gauge, 0%), var(--color-surface-hover) 0);
+}
+
+.gauge__ring::before {
+  content: "";
+  position: absolute;
+  inset: 0.875rem;
+  border-radius: inherit;
+  background: var(--color-surface);
+}
+
+.gauge__value,
+.gauge__label {
+  position: relative;
+}
+
+.gauge__value {
+  color: var(--color-text);
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-bold);
+  line-height: 1.1;
+}
+
+.gauge__label {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.gauge__caption {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------ sidebar health */
+
+/* A sunken box of labeled readings. With a link title the whole box is the
+   link: the title's ::after covers it. The collapsed-sidebar form is in
+   base.css with the rest of the collapsed sidebar. */
+.health {
+  position: relative;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-deep);
+}
+
+.health__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  line-height: 1.5;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.health__title .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.health__name {
+  min-width: 0;
+  margin: calc(var(--space-3) * -1) 0 var(--space-3);
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.health--current {
+  border-width: 2px;
+  border-color: var(--color-accent-soft);
+  padding: calc(var(--space-3) - 1px) calc(var(--space-4) - 1px) calc(var(--space-4) - 1px);
+}
+
+.health--current .health__title {
+  color: var(--color-accent-fg);
+}
+
+.health--current a.health__title:hover::after {
+  border-color: var(--color-accent-soft);
+}
+
+a.health__title::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  transition: border-color var(--duration) var(--ease);
+}
+
+a.health__title:hover {
+  color: var(--color-text-secondary);
+}
+
+a.health__title:hover::after {
+  border-color: var(--color-border-strong);
+}
+
+a.health__title:focus-visible {
+  outline: none;
+}
+
+a.health__title:focus-visible::after {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.health__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+/* Label left, reading right. In the sidebar the status stays on that
+   line, and the collection labels are short enough to fit. The disk
+   meter still wraps onto its own line. */
+.health__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem var(--space-2);
+  min-width: 0;
+}
+
+.sidebar .health {
+  padding-left: var(--space-2);
+  padding-right: var(--space-2);
+}
+
+.sidebar .health--current {
+  padding-left: calc(var(--space-2) - 1px);
+  padding-right: calc(var(--space-2) - 1px);
+}
+
+.sidebar .health__row:not(.health__row--meter) {
+  flex-wrap: nowrap;
+}
+
+.sidebar .health__state .status {
+  gap: 0.375rem;
+  white-space: nowrap;
+}
+
+.health__row dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--color-text-secondary);
+}
+
+.health__glyph {
+  display: inline-flex;
+  color: var(--color-text-muted);
+}
+
+.health__glyph .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.health__state,
+.health__reading {
+  min-width: 0;
+  margin-left: auto;
+}
+
+.health__reading {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+.health__unit {
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-regular);
+}
+
+.health__meter {
+  flex: 1 0 100%;
+  margin-top: var(--space-1);
+}
+
+/* --------------------------------------------------------------------- table */
+
+/* Positioned, so visually hidden labels inside scroll with the table instead
+   of widening the page. */
+.table-wrap {
+  position: relative;
+  overflow-x: auto;
+}
+
+/* For a table that sits inside a padded card body. */
+.table-wrap--boxed {
+  border: var(--border);
+  border-radius: var(--radius-md);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-5);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table-wrap--boxed .table th,
+.table-wrap--boxed .table td {
+  padding-inline: var(--space-4);
+}
+
+.table thead th {
+  border-bottom: var(--border);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.table tbody td,
+.table tbody th {
+  color: var(--color-text-secondary);
+}
+
+/* Rules and hover sit on the row. */
+.table tbody tr {
+  border-bottom: var(--border);
+}
+
+.table tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.table tbody tr:hover {
+  background: var(--color-surface-sunken);
+}
+
+/* List tables: each row sits in from the card edge, with a sunken fill,
+   slight corners, and a gap instead of a rule. The fill sits on the cells,
+   which stretch with the row, so the end corners stay round on a taller
+   row. A radius on the row itself does not paint. Group headers stay
+   unfilled. The row fill stays the same on hover. */
+.table-wrap--inset {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+
+.table-wrap--inset .table {
+  border-collapse: separate;
+  border-spacing: 0 var(--space-1);
+}
+
+.table-wrap--inset .table th,
+.table-wrap--inset .table td {
+  padding-block: var(--space-2);
+}
+
+.table-wrap--inset .table thead th {
+  border-bottom: 0;
+}
+
+.table-wrap--inset .table tbody tr {
+  border-bottom: 0;
+}
+
+.table-wrap--inset .table tbody tr:hover {
+  background: none;
+}
+
+.table-wrap--inset .table tbody tr:not(.table__group) > * {
+  background: var(--color-surface-sunken);
+}
+
+.table-wrap--inset .table tbody tr:not(.table__group) > :first-child {
+  border-start-start-radius: var(--radius-sm);
+  border-end-start-radius: var(--radius-sm);
+}
+
+.table-wrap--inset .table tbody tr:not(.table__group) > :last-child {
+  border-start-end-radius: var(--radius-sm);
+  border-end-end-radius: var(--radius-sm);
+}
+
+.table-wrap--inset .table__group > th {
+  padding-block: var(--space-2);
+  background: transparent;
+  border-radius: 0;
+}
+
+.table-wrap--inset .table tbody tr.file-row--recent {
+  animation: none;
+}
+
+.table-wrap--inset .table tbody tr.file-row--recent > * {
+  animation: recent-row-inset 1.6s ease-in-out infinite alternate;
+}
+
+.table-wrap--inset .table tbody tr.file-row--recent:hover {
+  animation: none;
+  background: none;
+}
+
+.table-wrap--inset .table tbody tr.file-row--recent:hover > * {
+  animation: none;
+  background: var(--color-recent-fill-strong);
+}
+
+@keyframes recent-row-inset {
+  from {
+    background-color: var(--color-surface-sunken);
+  }
+  to {
+    background-color: var(--color-recent-fill);
+  }
+}
+
+/* A file whose latest collection landing is within the last 30 minutes.
+   The fill fades; the text does not. Hover holds a still tint. */
+.table tbody tr.file-row--recent {
+  animation: recent-row 1.6s ease-in-out infinite alternate;
+}
+
+.table tbody tr.file-row--recent:hover {
+  animation: none;
+  background: var(--color-recent-fill-strong);
+}
+
+@keyframes recent-row {
+  from {
+    background-color: transparent;
+  }
+  to {
+    background-color: var(--color-recent-fill);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag--recent,
+  .table tbody tr.file-row--recent {
+    animation: none;
+  }
+
+  .tag--recent {
+    background: var(--color-recent-fill);
+    color: var(--color-accent-fg);
+  }
+
+  .table tbody tr.file-row--recent {
+    background: var(--color-recent-fill);
+  }
+
+  .table-wrap--inset .table tbody tr.file-row--recent > * {
+    animation: none;
+    background: var(--color-recent-fill);
+  }
+}
+
+.table .num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table .actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table .actions > * + * {
+  margin-inline-start: var(--space-1);
+}
+
+/* Keep Plot and View the same width so the action cluster lines up. */
+.table .actions .btn--sm {
+  min-width: 3.5rem;
+}
+
+/* Column no wider than its content. */
+.table .col-fit {
+  width: 1%;
+  white-space: nowrap;
+}
+
+/* The column that names the row. It keeps a readable width; the table
+   scrolls sideways inside .table-wrap before this column collapses. */
+.table .col-main {
+  min-width: 14rem;
+}
+
+.table tbody .col-main {
+  color: var(--color-text);
+}
+
+.table .col-main a {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.table .col-main a:hover {
+  color: var(--color-accent-fg);
+  text-decoration: underline;
+}
+
+.table .col-main a.tag--link {
+  color: var(--color-accent-fg);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+/* .table--stack: on narrow screens each row becomes a block. The .col-main
+   cell takes the first line (shared with a .col-lead cell such as a
+   checkbox, when one comes before it), the other cells share the line under
+   it, and the last cell sits at the right end. The header row is hidden
+   from view, so every control in the body needs its own label. */
+@media (max-width: 640px) {
+  .table--stack,
+  .table--stack tbody {
+    display: block;
+  }
+
+  .table--stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table--stack .col-main {
+    min-width: 0;
+  }
+
+  .table--stack tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: var(--border);
+  }
+
+  .table--stack tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .table--stack tbody tr > *,
+  .table-wrap--boxed .table--stack tbody tr > * {
+    min-width: 0;
+    padding: 0;
+  }
+
+  .table--stack tbody tr > .col-main,
+  .table--stack .table__group > th {
+    flex: 1 0 100%;
+  }
+
+  .table--stack tbody tr > .col-lead {
+    width: auto;
+  }
+
+  .table--stack tbody tr > .col-lead + .col-main {
+    flex-basis: calc(100% - 3rem);
+  }
+
+  .table--stack tbody tr:hover {
+    background: none;
+  }
+
+  .table--stack tbody tr.file-row--recent:hover {
+    background: var(--color-recent-fill);
+  }
+
+  .table-wrap--inset .table--stack tbody tr:not(.table__group) {
+    background: var(--color-surface-sunken);
+    border-radius: var(--radius-sm);
+  }
+
+  .table-wrap--inset .table--stack tbody tr + tr {
+    margin-top: var(--space-1);
+  }
+
+  .table-wrap--inset .table--stack tbody tr:not(.table__group) > *,
+  .table-wrap--inset .table--stack tbody tr:not(.table__group) > :first-child,
+  .table-wrap--inset .table--stack tbody tr:not(.table__group) > :last-child {
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .table-wrap--inset .table--stack tbody tr.file-row--recent {
+    animation: recent-row-inset 1.6s ease-in-out infinite alternate;
+  }
+
+  .table-wrap--inset .table--stack tbody tr.file-row--recent > * {
+    animation: none;
+  }
+
+  .table-wrap--inset .table--stack tbody tr.file-row--recent:hover {
+    animation: none;
+    background: var(--color-recent-fill-strong);
+  }
+
+  .table--stack tbody tr > :last-child:not(:only-child) {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .table--stack .table__group {
+    background: var(--color-surface-sunken);
+  }
+
+  .table-wrap--inset .table--stack .table__group {
+    background: transparent;
+  }
+}
+
+/* Section row inside a table body (Data grouped by device). */
+.table__group > th {
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-regular);
+}
+
+.table__group-name {
+  margin-right: var(--space-3);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-weight: var(--weight-bold);
+}
+
+a.table__group-name {
+  text-decoration: none;
+}
+
+a.table__group-name:hover {
+  color: var(--color-accent-fg);
+  text-decoration: underline;
+}
+
+/* Name, summary and tags on the left; a control at the right end. */
+.table__group-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* A set basis, so a long summary wraps inside the group header before it
+   pushes the control onto a line of its own. */
+.table__group-main {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.table__group-row > .btn {
+  margin-left: auto;
+}
+
+.table__note {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+}
+
+/* The name that opens a row (an experiment). */
+.table__name {
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+/* A one-line note cut short with an ellipsis (notes under a name). Zero
+   width plus full min-width: it fills its cell without widening the column. */
+.table__excerpt {
+  width: 0;
+  min-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Names a cell on narrow screens, where .table--stack hides the header row. */
+.table__label {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .table__label {
+    display: inline;
+    margin-right: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+  }
+}
+
+/* A path with its leading folder dimmed: NODE/2026-12-07/log.csv */
+.path {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.path__lead {
+  color: var(--color-text-muted);
+}
+
+a.path,
+.table .col-main a.path {
+  color: var(--color-text);
+  font-weight: var(--weight-regular);
+  text-decoration: none;
+}
+
+a.path:hover,
+.table .col-main a.path:hover {
+  color: var(--color-accent-fg);
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+}
+
+/* ------------------------------------------------------- toolbar + segmented */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.toolbar__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.toolbar__label {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.toolbar__end {
+  margin-left: auto;
+}
+
+/* A group that takes a whole row on narrow screens (a wrapping segmented choice). */
+@media (max-width: 640px) {
+  .toolbar__group--wide {
+    flex: 1 1 100%;
+  }
+}
+
+/* Two or more exclusive choices, as a tab group. Items are links
+   (server-side controls, current one has aria-current) or labels wrapping a
+   radio input. The current item is tinted with the accent. */
+.segmented {
+  display: inline-flex;
+  gap: 0.125rem;
+  padding: 0.1875rem;
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.segmented__item {
+  position: relative;
+  display: inline-flex;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.segmented__item input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmented__label {
+  padding: 0.3125rem var(--space-3);
+  border-radius: var(--radius-sm);
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+/* Count beside a choice (experiments per status). */
+.segmented__count {
+  margin-left: var(--space-1);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+/* .segmented--wrap: many choices. On narrow screens they become a grid of
+   equal boxes that wraps instead of running off the screen. */
+@media (max-width: 640px) {
+  .segmented--wrap {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+    gap: var(--space-1);
+    width: 100%;
+  }
+
+  .segmented--wrap .segmented__label {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+.segmented__item:hover .segmented__label {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.segmented__item[aria-current="true"] .segmented__label,
+.segmented__item input:checked + .segmented__label {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-fg);
+  box-shadow: var(--shadow-xs);
+}
+
+.segmented__item input:focus-visible + .segmented__label,
+a.segmented__item:focus-visible .segmented__label {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 0;
+}
+
+a.segmented__item:focus-visible {
+  outline: none;
+}
+
+.segmented__item input:disabled + .segmented__label {
+  background: none;
+  color: var(--color-text-muted);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.segmented__item input:disabled:checked + .segmented__label {
+  background: var(--color-surface-hover);
+  color: var(--color-text-secondary);
+}
+
+/* -------------------------------------------------------------------- button */
+
+/* Secondary by default: a neutral raised surface. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  vertical-align: middle;
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-xs);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.btn:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.btn--primary {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.btn--primary:hover {
+  border-color: var(--color-action-hover);
+  background: var(--color-action-hover);
+  color: var(--color-on-action);
+}
+
+/* No surface until hovered: toolbar, sidebar and menu-strip controls. */
+.btn--ghost {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.btn--ghost:hover {
+  border-color: transparent;
+}
+
+.btn--sm {
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  font-size: var(--text-xs);
+}
+
+/* Square button holding a single icon; always give it an aria-label. */
+.btn--icon {
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  min-height: var(--control-height-sm);
+  padding: 0;
+  line-height: 1;
+}
+
+.btn--icon .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.btn--danger {
+  color: var(--color-error);
+}
+
+.btn--danger:hover:not(:disabled):not([aria-disabled="true"]) {
+  border-color: var(--color-error-edge);
+  background: var(--color-error-soft);
+  color: var(--color-error);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  border-color: var(--color-border);
+  background: var(--color-surface-sunken);
+  box-shadow: none;
+  color: var(--color-text-muted);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn--primary:disabled,
+.btn--primary[aria-disabled="true"] {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.btn:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(1px);
+}
+
+.icon {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
+/* --------------------------------------------------------------------- forms */
+
+.form-section + .form-section {
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: var(--border);
+}
+
+/* A legend normally sits on top of its fieldset's border. Floating it puts
+   it back in the flow, below the separator line. */
+.form-section__title {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--space-4);
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.form-section__title + * {
+  clear: both;
+}
+
+.form-section__fields {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.field {
+  display: grid;
+  gap: 0.375rem;
+  max-width: 32rem;
+}
+
+.field__label {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.field__hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.field__error {
+  color: var(--color-error);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.input {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+  line-height: 1.3;
+  transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.input:hover:not(:disabled) {
+  border-color: var(--color-text-muted);
+}
+
+.input:focus-visible {
+  outline: none;
+  border-color: var(--color-focus);
+  box-shadow: var(--shadow-focus);
+}
+
+select.input {
+  padding-right: 2.25rem;
+  background-image: var(--icon-select);
+  background-position: right 0.75rem center;
+  background-repeat: no-repeat;
+  background-size: 0.875rem;
+  appearance: none;
+}
+
+select.input option {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.input--mono {
+  font-family: var(--font-mono);
+}
+
+.input--short {
+  max-width: 8rem;
+}
+
+/* A control in a toolbar: as tall as a small button, as wide as it needs. */
+.input--compact {
+  width: auto;
+  max-width: 14rem;
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+select.input--compact {
+  padding-right: 2rem;
+  background-position: right 0.625rem center;
+}
+
+.input--area {
+  min-height: 7rem;
+  padding: var(--space-2) var(--space-3);
+  line-height: var(--leading-body);
+  resize: vertical;
+}
+
+/* Characters used, under a textarea. Fixed text, so typing never moves it. */
+.field__count {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* A boxed list of checkboxes that scrolls on its own when long. */
+.check-list {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 32rem;
+  max-height: 18rem;
+  padding: var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  overflow-y: auto;
+}
+
+.field--error .input,
+.input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.field--error .input:focus-visible,
+.input[aria-invalid="true"]:focus-visible {
+  box-shadow: 0 0 0 3px var(--color-error-soft);
+}
+
+.input:disabled {
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Input with a fixed unit after it: [ 10 ][MB] */
+.input-unit {
+  display: flex;
+  max-width: 11rem;
+}
+
+.input-unit .input {
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+.input-unit__unit {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-left: 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--color-surface-hover);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 32rem;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.125rem 0 0;
+  accent-color: var(--color-action);
+  cursor: pointer;
+}
+
+.check input:disabled,
+.check input:disabled + * {
+  cursor: not-allowed;
+}
+
+.check input:disabled + * {
+  color: var(--color-text-muted);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: var(--border);
+}
+
+.form-status {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.form-status[data-tone="ok"] {
+  color: var(--color-ok);
+}
+
+.form-status[data-tone="error"] {
+  color: var(--color-error);
+}
+
+/* ---------------------------------------------------------------------- code */
+
+.code {
+  padding: var(--space-4) var(--space-5);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+}
+
+.card--flush .code {
+  border: 0;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.log-note {
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  border-bottom: var(--border);
+}
+
+.log-view {
+  max-height: min(70vh, 48rem);
+}
+
+/* --------------------------------------------------------------- status grid */
+
+/* Labeled readings (Gateway status), each a card led by an icon tile. Put
+   the grid in a .status-board, the size container: one column, two from
+   36rem, four from 56rem. A .status-item--feature (Disk, with its gauge)
+   spans two rows once there are two columns or more, so seven readings
+   fill whole rows. */
+.status-board {
+  container: status-board / inline-size;
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+@container status-board (min-width: 36rem) {
+  .status-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .status-item--feature {
+    grid-row: span 2;
+  }
+}
+
+@container status-board (min-width: 56rem) {
+  .status-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+.status-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-5);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.status-item__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.status-item__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.status-item__icon .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.status-item__gauge {
+  display: flex;
+  justify-content: center;
+  margin: var(--space-1) 0 var(--space-4);
+}
+
+@media (max-width: 640px) {
+  .status-item {
+    padding: var(--space-4);
+  }
+
+  .status-item__label {
+    margin-bottom: var(--space-2);
+  }
+
+  .status-item__icon {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .status-item__icon .icon {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+.status-item__value {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.status-item__detail {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.status-item__action {
+  margin-top: auto;
+  padding-top: var(--space-3);
+}
+
+.status-item__action .btn {
+  align-self: flex-start;
+}
+
+/* --------------------------------------------------------------------- facts */
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  font-size: var(--text-sm);
+}
+
+.facts__item {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+}
+
+.facts dd {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------- chart */
+
+/* .chart__plot is the Plotly mount point. Its height comes from
+   --chart-height so the page does not jump when the plot arrives. Plots are
+   drawn with Outpost.chartTheme (static/js/chart_theme.js). */
+.chart {
+  --chart-height: 17.5rem;
+}
+
+/* Tall enough to read a trace, short enough that the column controls under
+   the plot stay in view on a laptop screen. */
+.chart--tall {
+  --chart-height: clamp(18rem, 45vh, 36rem);
+}
+
+/* Plot layout of a plot type: full-width plots span the row, half-width
+   plots sit two to a row once the card is wide enough, in layout order. */
+.plot-layout {
+  container: plot-layout / inline-size;
+}
+
+.plot-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+@container plot-layout (min-width: 40rem) {
+  .plot-stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plot-stack__item--full {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Charts sit at the bottom of the row, so a plot without a title lines up
+   with a titled one beside it. */
+.plot-stack__item {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.plot-stack__title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.plot-stack .chart {
+  --chart-height: clamp(12rem, 28vh, 18rem);
+}
+
+/* Keys drawn by static/js/experiment_plots.js in place of Plotly legends.
+   The device key sits once above the plots; past about four rows of devices
+   it scrolls instead of pushing the plots down. */
+.plot-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.plot-key--devices {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.plot-key__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  max-height: 7.75rem;
+  overflow-y: auto;
+}
+
+.plot-key__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.1875rem var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+  font: inherit;
+  line-height: 1.25;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--duration), color var(--duration), opacity var(--duration);
+}
+
+.plot-key__item:hover {
+  background: var(--color-surface-hover);
+}
+
+.plot-key__item[aria-pressed="false"] {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.plot-key__item[aria-pressed="false"] .plot-key__sample {
+  opacity: 0.3;
+}
+
+.plot-key__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plot-key__sample {
+  flex: none;
+  width: 1.5rem;
+  height: 0.5rem;
+}
+
+.plot-key__column {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.plot-key__column .plot-key__sample {
+  width: 2rem;
+}
+
+.chart__plot {
+  min-height: var(--chart-height);
+}
+
+.chart__placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  min-height: var(--chart-height);
+  padding: var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  /* Faint horizontal rules, like an unplotted axis grid. */
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 2.4375rem,
+    var(--chart-grid) 2.4375rem,
+    var(--chart-grid) 2.5rem
+  );
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.chart__placeholder > * {
+  padding: 0 var(--space-1);
+  background: var(--color-surface);
+}
+
+.chart__placeholder-title {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+/* --------------------------------------------------------------------- pager */
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.pager__links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* -------------------------------------------------------------------- dialog */
+
+/* Editor dialog. Native <dialog>, opened with showModal by static/js/dialog.js.
+   The default width fits the plot-type column table. .dialog--narrow is for a
+   short form. The body scrolls when the form is taller than the screen, and
+   the form actions stay at the foot. dvh follows the visible screen; vh is
+   the fallback for browsers that do not know dvh. */
+.dialog {
+  width: min(72rem, calc(100vw - 3rem));
+  max-width: none;
+  max-height: calc(100vh - 3rem);
+  max-height: calc(100dvh - 3rem);
+  padding: 0;
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.dialog--narrow {
+  width: min(26rem, calc(100vw - 3rem));
+}
+
+/* Safari drops modal content when the dialog itself is display:flex.
+   The frame is the column; the dialog stays the native block. */
+.dialog[open] {
+  display: block;
+}
+
+.dialog::backdrop {
+  background: var(--color-overlay);
+}
+
+.dialog__frame {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  max-height: calc(100vh - 3rem);
+  max-height: calc(100dvh - 3rem);
+}
+
+.dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--border);
+}
+
+.dialog__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.dialog__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 0;
+}
+
+.dialog__body > *,
+.dialog [data-experiment-edit-host],
+.dialog [data-plot-type-dialog],
+.dialog [data-plot-type-dialog] > fieldset,
+.dialog form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.dialog [data-plot-type-dialog] > .banner {
+  flex: none;
+  margin: var(--space-4) var(--space-5) 0;
+}
+
+.dialog .dialog-form__scroll,
+.dialog form > .form-section__fields {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-4) var(--space-5);
+}
+
+.dialog .form-section + .form-section {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+}
+
+.dialog .form-section__title {
+  margin-bottom: var(--space-3);
+}
+
+.dialog .form-section__fields {
+  gap: var(--space-3);
+}
+
+.dialog .field {
+  max-width: none;
+}
+
+.dialog-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.dialog .form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  flex: none;
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  border-top: var(--border);
+  background: var(--color-surface);
+}
+
+/* A modal dialog scrolls its own body. The page behind it stays put. */
+html:has(dialog[data-dialog][open]),
+html:has(dialog[data-dialog][open]) body {
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .dialog-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .dialog {
+    width: 100vw;
+    max-height: 100vh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+
+  .dialog__frame {
+    max-height: 100vh;
+    max-height: 100dvh;
+  }
+
+  .dialog--narrow {
+    width: min(26rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    border-radius: var(--radius-lg);
+  }
+
+  .dialog--narrow .dialog__frame {
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+  }
+}
+
+/* Without scripts a closed dialog would hide the form. Show it in the page. */
+html:not(.js) .dialog {
+  display: block;
+  position: static;
+  width: auto;
+  max-height: none;
+  margin: var(--space-5) 0 0;
+  box-shadow: none;
+}
+
+html:not(.js) .dialog__frame {
+  max-height: none;
+}
+
+html:not(.js) .dialog__body,
+html:not(.js) .dialog .dialog-form__scroll,
+html:not(.js) .dialog form > .form-section__fields {
+  overflow: visible;
+  display: block;
+}
+
+html:not(.js) .dialog [data-dialog-close] {
+  display: none;
+}
+
+html:not(.js) .dialog:has([data-experiment-edit-host]) {
+  display: none;
+}
+
+html.js .dialog [data-dialog-cancel-link] {
+  display: none;
+}
+
+/* ------------------------------------------------------------------- popover */
+
+/* A panel anchored to the button that opens it (aria-controls). Fixed, so it
+   covers the page instead of moving it and is not clipped by a scrolling
+   table; static/js/data.js places it next to the button, inside the
+   viewport, and sets max-height to the room there. */
+.popover {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 25;
+  width: 20rem;
+  max-width: calc(100vw - 2 * var(--space-2));
+  overflow-y: auto;
+  padding: var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  text-align: left;
+}
+
+.popover__title {
+  margin-bottom: var(--space-2);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.popover__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.popover__list .check > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.popover__error {
+  margin-left: 1.625rem;
+  color: var(--color-error);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.popover__error:not(:empty) {
+  margin-top: var(--space-1);
+}
+
+.plot-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.plot-menu > summary {
+  list-style: none;
+}
+
+.plot-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.plot-menu__list {
+  position: absolute;
+  right: 0;
+  z-index: 2;
+  display: grid;
+  min-width: 10rem;
+  max-height: 16rem;
+  overflow: auto;
+  margin-top: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.plot-menu--start .plot-menu__list {
+  right: auto;
+  left: 0;
+  min-width: 16rem;
+}
+
+.plot-menu__list--above {
+  top: auto;
+  bottom: 100%;
+  margin-top: 0;
+  margin-bottom: var(--space-1);
+}
+
+.plot-menu__list a,
+.plot-menu__list button {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-ink);
+  text-decoration: none;
+  text-align: left;
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.plot-menu__list button:hover,
+.plot-menu__list a:hover {
+  background: var(--color-surface-hover);
+}
+
+.popover__foot {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border);
+}
+
+/* Section heading with its info button on the right. static/js/info.js
+   places [data-info-panel] against the button. */
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.section-head > :first-child {
+  margin-right: auto;
+  min-width: 0;
+}
+
+.info-pop {
+  z-index: 30;
+  width: 18rem;
+}
+
+.info-pop p + p {
+  margin-top: var(--space-2);
+}
+
+html:not(.js) [data-info-pop] {
+  display: none;
+}
+
+html:not(.js) .info-pop,
+html:not(.js) .info-pop[hidden] {
+  display: block;
+  position: static;
+  width: auto;
+  max-width: none;
+  margin-top: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--color-text-muted);
+}
+
+html:not(.js) .section-head {
+  flex-wrap: wrap;
+}
+
+html:not(.js) .info-pop {
+  flex-basis: 100%;
+}

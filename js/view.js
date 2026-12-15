@@ -1,245 +1,40 @@
-/* Home, Experiments, and experiment views for one parsed dashboard
-   publication. Remote text is always assigned as text. The view lives in the
-   URL hash (#home, #experiments, #experiments/<id>) so the dashboard query
-   string stays intact. Plots load Plotly on demand. */
+/* Renders one dashboard into the Gateway's page layout. The route is the URL
+   hash, so the link's query string stays intact:
+     #home (or none)       gateway, KPI cards, device connections, recent files
+     #experiments          the active experiments
+     #experiments/<id>     one experiment: its plots and devices
+     #experimenters/<name> one person's active experiments
+   The page is redrawn only when the publication's generation or the route
+   changes, so the minute poll does not redraw the plots. Banners and the
+   sidebar Gateway card update on every read.
+
+     OutpostHubView.show(update, opts)  update from OutpostHubSource;
+                                        opts: { provider, onRefresh, onOpen, sample }
+     OutpostHubView.route()             { view, id } */
 (function (root) {
-  var PLOTLY_URL = "https://cdn.plot.ly/plotly-3.3.1.min.js";
-  var TRACE_COLORS = ["#ff6005", "#60a5fa", "#4ade80", "#facc15", "#c084fc", "#f472b6", "#2dd4bf", "#fb923c"];
-  var current = null;
-  var lastRoute = { view: "home" };
-  var plotlyPromise = null;
+  var ui = root.OutpostHubUi;
+  var PROVIDERS = { drive: "Google Drive", dropbox: "Dropbox", github: "GitHub" };
+  var SECTIONS = { status: "status", gateway: "the gateway name", experiments: "experiments", plot_types: "plot types", devices: "devices", series: "plot data", files: "files" };
+  var last = { key: "", update: null, opts: {} };
   var listening = false;
 
   function node(selector) {
     return document.querySelector(selector);
   }
 
-  function setText(selector, value) {
-    var target = node(selector);
-    if (target) {
-      target.textContent = value == null || value === "" ? "—" : String(value);
+  function clear(target) {
+    while (target && target.firstChild) {
+      target.removeChild(target.firstChild);
     }
     return target;
   }
 
-  function clear(target) {
-    if (target) {
-      target.textContent = "";
-    }
-  }
-
-  function element(tag, className, text) {
-    var item = document.createElement(tag);
-    if (className) {
-      item.className = className;
-    }
-    if (text != null) {
-      item.textContent = String(text);
-    }
-    return item;
-  }
-
-  function relativeTime(iso, now) {
-    var at = Date.parse(iso);
-    if (!iso || isNaN(at)) {
+  function decoded(text) {
+    try {
+      return decodeURIComponent(text);
+    } catch (err) {
       return "";
     }
-    var seconds = Math.round(((now || Date.now()) - at) / 1000);
-    if (seconds < 0) {
-      return iso;
-    }
-    if (seconds < 60) {
-      return "just now";
-    }
-    if (seconds < 3600) {
-      return Math.floor(seconds / 60) + " min ago";
-    }
-    if (seconds < 86400) {
-      return Math.floor(seconds / 3600) + " h ago";
-    }
-    return Math.floor(seconds / 86400) + " d ago";
-  }
-
-  function fileSize(bytes) {
-    var value = Number(bytes);
-    if (bytes == null || bytes === "" || !isFinite(value) || value < 0) {
-      return "";
-    }
-    if (value < 1024) {
-      return value + " B";
-    }
-    if (value < 1024 * 1024) {
-      return (value / 1024).toFixed(1) + " KB";
-    }
-    return (value / (1024 * 1024)).toFixed(1) + " MB";
-  }
-
-  function battery(value) {
-    var level = Number(value);
-    if (value == null || value === "" || !isFinite(level)) {
-      return null;
-    }
-    return Math.max(0, Math.min(100, Math.round(level)));
-  }
-
-  function setCount(selector, count) {
-    var target = node(selector);
-    if (target) {
-      target.textContent = String(count);
-    }
-  }
-
-  function empty(list, text) {
-    list.appendChild(element("li", "row-list__empty muted", text));
-  }
-
-  function batteryReading(batteryRows, id) {
-    for (var i = 0; i < batteryRows.length; i += 1) {
-      if (batteryRows[i].id === id) {
-        return batteryRows[i].battery;
-      }
-    }
-    return null;
-  }
-
-  function deviceRow(id, batteryValue, known) {
-    var item = element("li", "row-list__item");
-    item.appendChild(element("span", "mono", id));
-    if (!known) {
-      item.appendChild(element("span", "small muted", "No reading yet"));
-      return item;
-    }
-    var level = battery(batteryValue);
-    var meter = element("span", "meter");
-    meter.setAttribute("role", "img");
-    meter.setAttribute("aria-label", level == null ? "Battery unknown" : "Battery " + level + "%");
-    var fill = element("span", "meter__fill");
-    fill.style.width = (level == null ? 0 : level) + "%";
-    meter.appendChild(fill);
-    var reading = element("span", "device-battery");
-    reading.appendChild(meter);
-    reading.appendChild(element("span", "num small", level == null ? "—" : level + "%"));
-    item.appendChild(reading);
-    return item;
-  }
-
-  function renderDevices(rows) {
-    var list = node("[data-devices]");
-    if (!list) {
-      return;
-    }
-    clear(list);
-    setCount("[data-device-count]", rows.length);
-    if (!rows.length) {
-      empty(list, "No devices in this publication.");
-      return;
-    }
-    rows.forEach(function (row) {
-      list.appendChild(deviceRow(row.id, row.battery, true));
-    });
-  }
-
-  function experimentHref(experiment) {
-    return "#experiments/" + encodeURIComponent(experiment.id);
-  }
-
-  function renderHomeExperiments(rows) {
-    var list = node("[data-experiments]");
-    if (!list) {
-      return;
-    }
-    clear(list);
-    setCount("[data-experiment-count]", rows.length);
-    if (!rows.length) {
-      empty(list, "No experiments in this publication.");
-      return;
-    }
-    rows.forEach(function (row) {
-      var item = element("li", "row-list__item");
-      var main = element("span", "row-list__main");
-      var link = element("a", "row-list__title", row.name);
-      link.href = experimentHref(row);
-      main.appendChild(link);
-      if (row.devices) {
-        main.appendChild(element("span", "mono small muted", row.devices));
-      }
-      item.appendChild(main);
-      if (row.status) {
-        item.appendChild(element("span", "badge", row.status));
-      }
-      list.appendChild(item);
-    });
-  }
-
-  function fact(list, label, value, className) {
-    var wrap = element("div");
-    wrap.appendChild(element("dt", "", label));
-    wrap.appendChild(element("dd", className || "", value));
-    list.appendChild(wrap);
-  }
-
-  function renderExperimentCards(publication) {
-    var cards = node("[data-experiment-cards]");
-    var none = node("[data-experiments-empty]");
-    if (!cards) {
-      return;
-    }
-    clear(cards);
-    var rows = publication.experiments || [];
-    if (none) {
-      none.hidden = rows.length > 0;
-    }
-    rows.forEach(function (row) {
-      var card = element("a", "card experiment-card");
-      card.href = experimentHref(row);
-      var head = element("span", "experiment-card__head");
-      head.appendChild(element("span", "experiment-card__name", row.name));
-      if (row.status) {
-        head.appendChild(element("span", "badge", row.status));
-      }
-      card.appendChild(head);
-      var facts = element("dl", "experiment-card__facts");
-      var devices = row.deviceList || [];
-      fact(facts, "Devices", devices.length ? String(devices.length) : "None");
-      var series = seriesFor(publication, row);
-      fact(facts, "Series", series.length ? String(series.length) : "None");
-      var last = series.length ? series[series.length - 1] : null;
-      fact(facts, "Last point", last && last.times && last.times.length ? relativeOrIso(last.times[last.times.length - 1]) : "—");
-      card.appendChild(facts);
-      if (row.devices) {
-        card.appendChild(element("span", "mono small muted", row.devices));
-      }
-      cards.appendChild(card);
-    });
-  }
-
-  function relativeOrIso(iso) {
-    return relativeTime(iso) || iso;
-  }
-
-  function seriesFor(publication, experiment) {
-    return (publication.series || []).filter(function (row) {
-      return row.experiment === experiment.name || (row.experimentId && row.experimentId === experiment.id);
-    });
-  }
-
-  function renderFiles(rows) {
-    var list = node("[data-files]");
-    if (!list) {
-      return;
-    }
-    clear(list);
-    setCount("[data-file-count]", rows.length);
-    if (!rows.length) {
-      empty(list, "No files in this publication.");
-      return;
-    }
-    rows.forEach(function (row) {
-      var item = element("li", "row-list__item");
-      item.appendChild(element("span", "mono", row.path));
-      item.appendChild(element("span", "num small muted", fileSize(row.bytes)));
-      list.appendChild(item);
-    });
   }
 
   function route() {
@@ -248,239 +43,635 @@
       return { view: "experiments" };
     }
     if (hash.indexOf("#experiments/") === 0) {
-      var id = hash.slice("#experiments/".length);
-      try {
-        id = decodeURIComponent(id);
-      } catch (err) {
-        id = "";
-      }
-      return { view: "experiment", id: id };
+      return { view: "experiment", id: decoded(hash.slice("#experiments/".length)) };
     }
-    if (hash === "" || hash === "#" || hash === "#home") {
-      return { view: "home" };
+    if (hash.indexOf("#experimenters/") === 0) {
+      return { view: "experimenter", id: decoded(hash.slice("#experimenters/".length)) };
     }
-    return lastRoute;
+    return { view: "home" };
   }
 
-  function showView(name) {
-    var views = document.querySelectorAll("[data-view]");
-    for (var i = 0; i < views.length; i += 1) {
-      views[i].hidden = views[i].getAttribute("data-view") !== name;
-    }
-    var navName = name === "home" ? "home" : "experiments";
-    var links = document.querySelectorAll("[data-nav]");
-    for (var j = 0; j < links.length; j += 1) {
-      if (links[j].getAttribute("data-nav") === navName) {
-        links[j].setAttribute("aria-current", "page");
-      } else {
-        links[j].removeAttribute("aria-current");
-      }
-    }
+  function experimentHref(experiment) {
+    return "#experiments/" + encodeURIComponent(experiment.id);
   }
 
-  function loadPlotly() {
-    if (root.Plotly) {
-      return Promise.resolve(root.Plotly);
+  function personHref(name) {
+    return "#experimenters/" + encodeURIComponent(name);
+  }
+
+  function countOf(n) {
+    return n + " experiment" + (n === 1 ? "" : "s");
+  }
+
+  function findExperiment(publication, id) {
+    var rows = publication.experiments || [];
+    for (var i = 0; i < rows.length; i += 1) {
+      if (rows[i].id === id) {
+        return rows[i];
+      }
     }
-    if (plotlyPromise) {
-      return plotlyPromise;
+    return null;
+  }
+
+  function plotTypeName(publication, id) {
+    var rows = publication.plotTypes || [];
+    for (var i = 0; i < rows.length; i += 1) {
+      if (rows[i].id === id) {
+        return rows[i].name;
+      }
     }
-    plotlyPromise = new Promise(function (resolve, reject) {
-      var script = document.createElement("script");
-      script.src = PLOTLY_URL;
-      script.async = true;
-      script.onload = function () {
-        if (root.Plotly) {
-          resolve(root.Plotly);
+    return "";
+  }
+
+  /* ------------------------------------------------------------- shared */
+
+  function pageHead(title, opts) {
+    var o = opts || {};
+    var head = ui.el("header", "page-head");
+    var main = ui.el("div", "page-head__main");
+    if (o.crumbs) {
+      var ol = ui.el("ol", "crumbs");
+      ol.setAttribute("aria-label", "Location");
+      o.crumbs.forEach(function (crumb) {
+        var li = ui.el("li");
+        if (crumb[1]) {
+          var a = ui.el("a", "", crumb[0]);
+          a.href = crumb[1];
+          li.appendChild(a);
         } else {
-          reject(new Error("Plotly did not start."));
+          var span = ui.el("span", "", crumb[0]);
+          span.setAttribute("aria-current", "page");
+          li.appendChild(span);
         }
-      };
-      script.onerror = function () {
-        plotlyPromise = null;
-        reject(new Error("Plotly could not be loaded."));
-      };
-      document.head.appendChild(script);
-    });
-    return plotlyPromise;
-  }
-
-  function cssVar(name, fallback) {
-    if (!root.getComputedStyle) {
-      return fallback;
-    }
-    var value = root.getComputedStyle(document.documentElement).getPropertyValue(name);
-    return value && value.trim() ? value.trim() : fallback;
-  }
-
-  function plotStatus(message) {
-    var status = node("[data-plot-status]");
-    if (status) {
-      status.textContent = message || "";
-      status.hidden = !message;
-    }
-  }
-
-  function drawPlot(experiment, rows) {
-    var host = node("[data-experiment-plot]");
-    if (!host) {
-      return;
-    }
-    if (host.__experiment === experiment.id && host.childNodes && host.childNodes.length && root.Plotly) {
-      root.Plotly.Plots.resize(host);
-    }
-    host.__experiment = experiment.id;
-    if (!rows.length) {
-      if (root.Plotly && root.Plotly.purge) {
-        root.Plotly.purge(host);
-      }
-      plotStatus("No series for this experiment in this publication.");
-      return;
-    }
-    plotStatus("Loading plot…");
-    loadPlotly().then(function (Plotly) {
-      if (host.__experiment !== experiment.id) {
-        return;
-      }
-      var traces = rows.map(function (row, index) {
-        return {
-          type: "scatter",
-          mode: "lines+markers",
-          name: row.device || "Series",
-          x: row.times || [],
-          y: row.values || [],
-          line: { color: TRACE_COLORS[index % TRACE_COLORS.length], width: 2 },
-          marker: { size: 5 },
-        };
+        ol.appendChild(li);
       });
-      var grid = cssVar("--color-border", "#29333e");
-      var layout = {
-        paper_bgcolor: "rgba(0,0,0,0)",
-        plot_bgcolor: "rgba(0,0,0,0)",
-        font: { family: cssVar("--font-ui", "Inter, sans-serif"), color: cssVar("--color-text-secondary", "#c1c9d2"), size: 12 },
-        margin: { l: 48, r: 16, t: 8, b: 40 },
-        hovermode: "x unified",
-        legend: { orientation: "h", y: 1.12, x: 0 },
-        xaxis: { type: "date", gridcolor: grid, zeroline: false },
-        yaxis: { gridcolor: grid, zeroline: false },
-      };
-      Plotly.react(host, traces, layout, { displayModeBar: false, responsive: true });
-      plotStatus("");
-    }).catch(function (error) {
-      if (host.__experiment === experiment.id) {
-        plotStatus((error && error.message) || "The plot could not be drawn.");
-      }
-    });
+      main.appendChild(ol);
+    }
+    main.appendChild(ui.el("h1", "page-head__title", title));
+    if (o.sub) {
+      var sub = ui.el("p", "page-head__sub");
+      o.sub.forEach(function (part, i) {
+        if (i) {
+          sub.appendChild(document.createTextNode(" · "));
+        }
+        sub.appendChild(typeof part === "string" ? document.createTextNode(part) : part);
+      });
+      main.appendChild(sub);
+    }
+    if (o.meta) {
+      var meta = ui.el("div", "page-head__meta");
+      meta.appendChild(o.meta);
+      main.appendChild(meta);
+    }
+    head.appendChild(main);
+    if (o.aside) {
+      var aside = ui.el("div", "page-head__aside");
+      aside.appendChild(o.aside);
+      head.appendChild(aside);
+    }
+    return head;
   }
 
-  function renderExperiment(publication, id) {
-    var experiments = publication.experiments || [];
-    var experiment = null;
-    for (var i = 0; i < experiments.length; i += 1) {
-      if (experiments[i].id === id) {
-        experiment = experiments[i];
-      }
+  function windowOf(experiment, openExpiry) {
+    var box = ui.el("span", "experiment-meta__window");
+    var start = ui.el("span", "nowrap");
+    start.appendChild(experiment.start != null ? ui.time(experiment.start, "full") : ui.el("span", "muted", "All data"));
+    var arrow = ui.el("span", "muted", "→");
+    arrow.setAttribute("aria-hidden", "true");
+    var end = ui.el("span", "nowrap");
+    end.appendChild(experiment.expiry != null ? ui.time(experiment.expiry, "full") : ui.el("span", "muted", openExpiry || "Never"));
+    box.appendChild(start);
+    box.appendChild(document.createTextNode(" "));
+    box.appendChild(arrow);
+    box.appendChild(ui.el("span", "visually-hidden", "to"));
+    box.appendChild(document.createTextNode(" "));
+    box.appendChild(end);
+    return box;
+  }
+
+  function expState(status) {
+    var labels = { active: "Active", upcoming: "Upcoming", ended: "Ended", archived: "Archived" };
+    return ui.el("span", "exp-state exp-state--" + status, labels[status] || status);
+  }
+
+  function plotTypeTag(name) {
+    if (!name) {
+      return ui.el("span", "muted", "No plot type");
     }
+    var tag = ui.el("span", "plot-type-name");
+    tag.appendChild(ui.icon("chart"));
+    tag.appendChild(document.createTextNode(name));
+    return tag;
+  }
+
+  // One or two names are written out; three or more become the first name and
+  // "and N others". Each shown name links to that person's page.
+  function people(names) {
+    var box = ui.el("span", "experimenter-names");
+    var shown = names.length <= 2 ? names : names.slice(0, 1);
+    shown.forEach(function (name) {
+      var a = ui.el("a", "experimenter-name");
+      a.href = personHref(name);
+      a.appendChild(ui.icon("person"));
+      a.appendChild(document.createTextNode(name));
+      box.appendChild(a);
+    });
+    if (names.length > 2) {
+      var rest = ui.el("span", "", "and " + (names.length - 1) + " others");
+      rest.title = names.slice(1).join(", ");
+      box.appendChild(rest);
+    }
+    return box;
+  }
+
+  function filesCell(publication, device) {
+    var files = root.OutpostHubPublication.filesOf(publication, device);
+    if (!files) {
+      return ui.el("span", "muted", "None");
+    }
+    return document.createTextNode(files.count + " file" + (files.count === 1 ? "" : "s") + " · " + ui.fileSize(files.totalSize));
+  }
+
+  function deviceTable(publication, devices, experimentId) {
+    var table = ui.table([["Device", "col-main"], ["Battery"], ["Last connected"], ["Files"]]);
+    devices.forEach(function (device) {
+      var row = root.OutpostHubPublication.deviceRow(publication, device) || { device: device, battery: null, lastConnected: null };
+      var label = root.OutpostHubPublication.labelOf(publication, device, experimentId);
+      var tr = ui.el("tr");
+      var main = ui.el("td", "col-main");
+      main.appendChild(ui.el("span", "mono", label));
+      if (label !== device) {
+        main.appendChild(ui.el("span", "table__note mono", device));
+      }
+      tr.appendChild(main);
+      tr.appendChild(ui.cell("Battery", ui.batteryReading(row.battery)));
+      var connected = ui.cell("Last connected", ui.time(row.lastConnected), "nowrap");
+      if (row.lastConnected != null) {
+        connected.appendChild(ui.el("span", "table__note", ui.time(row.lastConnected, "full").textContent));
+      }
+      tr.appendChild(connected);
+      tr.appendChild(ui.cell("Files", filesCell(publication, device)));
+      table.body.appendChild(tr);
+    });
+    return table.node;
+  }
+
+  function sectionMissing(title) {
+    return ui.empty(title, "The Gateway could not read this part when it published. The rest of the dashboard is current.", "warn");
+  }
+
+  /* --------------------------------------------------------------- Home */
+
+  function kpiCard(label, value, note, art, foot) {
+    var c = ui.card(null, { foot: foot });
+    var box = ui.el("div", "kpi-card");
+    var stat = ui.el("div", "stat stat--kpi");
+    var head = ui.el("div", "stat__head");
+    head.appendChild(ui.el("h2", "stat__label", label));
+    stat.appendChild(head);
+    var row = ui.el("div", "stat__row");
+    row.appendChild(ui.el("p", "stat__value" + (value == null ? " stat__value--unknown" : ""), value == null ? "n/a" : value));
+    stat.appendChild(row);
+    if (note) {
+      stat.appendChild(ui.el("p", "stat__note", note));
+    }
+    box.appendChild(stat);
+    var image = ui.el("span", "kpi-art kpi-art--" + art);
+    image.setAttribute("aria-hidden", "true");
+    box.appendChild(image);
+    c.body.appendChild(box);
+    return c.node;
+  }
+
+  function kpiFoot(tagText, link) {
+    var foot = ui.el("div", "kpi-foot");
+    foot.appendChild(ui.tag(tagText));
+    if (link) {
+      var a = ui.el("a", "btn btn--sm", link[0]);
+      a.href = link[1];
+      foot.appendChild(a);
+    }
+    return foot;
+  }
+
+  function renderHome(target, publication, opts) {
+    var name = publication.gateway.name || "Gateway";
+    var refresh = ui.el("button", "btn", "Refresh");
+    refresh.type = "button";
+    refresh.addEventListener("click", function () {
+      if (opts.onRefresh) {
+        opts.onRefresh();
+      }
+    });
+    var sub = [];
+    if (PROVIDERS[opts.provider]) {
+      sub.push(PROVIDERS[opts.provider]);
+    }
+    target.appendChild(pageHead(name, { sub: sub, aside: refresh }));
+
+    var grid = ui.el("div", "home-grid");
+    var stats = ui.el("div", "home-grid__stats kpi-grid");
+    var cards = ui.el("div", "kpi-grid__cards");
+    var experiments = publication.experiments;
+    var devices = publication.devices;
+    var files = publication.files;
+    var fileCount = null;
+    var fileBytes = 0;
+    if (files) {
+      fileCount = 0;
+      files.devices.forEach(function (row) {
+        fileCount += row.count;
+        fileBytes += row.totalSize;
+      });
+    }
+    cards.appendChild(kpiCard("Devices", devices ? String(devices.length) : null, devices ? "In active experiments" : null, "nodes", kpiFoot("at publish")));
+    cards.appendChild(kpiCard("Files", fileCount == null ? null : fileCount.toLocaleString("en-US"), files ? ui.fileSize(fileBytes) + " on the drive" : null, "transfers", kpiFoot("at publish")));
+    cards.appendChild(kpiCard("Active experiments", experiments ? String(experiments.length) : null, experiments ? "Published from this Gateway" : null, "experiments", kpiFoot("at publish", ["View Experiments", "#experiments"])));
+    stats.appendChild(cards);
+    grid.appendChild(stats);
+
+    var deviceCard = ui.card("Device connections", { id: "nodes", flush: true });
+    if (!devices) {
+      deviceCard.body.appendChild(sectionMissing("Device list unavailable"));
+    } else if (!devices.length) {
+      deviceCard.body.appendChild(ui.empty("No devices in active experiments", "Devices appear here once an active experiment lists them."));
+    } else {
+      deviceCard.body.appendChild(deviceTable(publication, devices.map(function (row) { return row.device; }), null));
+    }
+    var wide = ui.el("div", "home-grid__wide");
+    wide.appendChild(deviceCard.node);
+    grid.appendChild(wide);
+
+    var recent = ui.card("Recent files", { id: "files", flush: true, aside: ui.el("span", "small muted", "Newest first. File contents stay on the Gateway.") });
+    if (!files) {
+      recent.body.appendChild(sectionMissing("File list unavailable"));
+    } else if (!files.recent.length) {
+      recent.body.appendChild(ui.empty("No files yet", "Files from devices in active experiments are listed here."));
+    } else {
+      var table = ui.table([["File", "col-main"], ["Size"], ["Modified"]]);
+      files.recent.forEach(function (row) {
+        var tr = ui.el("tr");
+        var main = ui.el("td", "col-main");
+        main.appendChild(ui.path(row.path));
+        tr.appendChild(main);
+        tr.appendChild(ui.cell("Size", ui.fileSize(row.size), "num"));
+        tr.appendChild(ui.cell("Modified", ui.time(ui.epochOf(row.modified)), "nowrap"));
+        table.body.appendChild(tr);
+      });
+      recent.body.appendChild(table.node);
+    }
+    var wide2 = ui.el("div", "home-grid__wide");
+    wide2.appendChild(recent.node);
+    grid.appendChild(wide2);
+    target.appendChild(grid);
+  }
+
+  /* -------------------------------------------------------- Experiments */
+
+  function lastData(publication, experiment) {
+    var latest = null;
+    experiment.devices.forEach(function (device) {
+      var files = root.OutpostHubPublication.filesOf(publication, device);
+      if (files && files.latestMtime != null && (latest == null || files.latestMtime > latest)) {
+        latest = files.latestMtime;
+      }
+    });
+    return latest;
+  }
+
+  function renderExperiments(target, publication) {
+    target.appendChild(ui.el("h1", "visually-hidden", "Experiments"));
+    var rows = publication.experiments;
+    var count = rows ? rows.length + " active" : "";
+    var c = ui.card("Experiments", { id: "experiments", flush: true, aside: ui.el("span", "small muted", count) });
+    if (!rows) {
+      c.body.appendChild(sectionMissing("Experiments unavailable"));
+    } else if (!rows.length) {
+      c.body.appendChild(ui.empty("No active experiments", "Only active experiments are published. Experiments that are upcoming, ended, or archived stay on the Gateway."));
+    } else {
+      var table = ui.table([["Experiment", "col-main"], ["Experimenter"], ["Window"], ["Plot type"], ["Devices"], ["Last data"]], "table-wrap--inset experiments-list");
+      rows.forEach(function (experiment) {
+        var tr = ui.el("tr");
+        var main = ui.el("td", "col-main");
+        var link = ui.el("a", "table__name");
+        link.href = experimentHref(experiment);
+        link.appendChild(ui.icon("experiments"));
+        link.appendChild(document.createTextNode(experiment.name));
+        main.appendChild(link);
+        tr.appendChild(main);
+        tr.appendChild(ui.cell("Experimenter", experiment.experimenters.length ? people(experiment.experimenters) : ui.el("span", "muted", "None")));
+        tr.appendChild(ui.cell("Window", windowOf(experiment)));
+        tr.appendChild(ui.cell("Plot type", plotTypeTag(plotTypeName(publication, experiment.plotType))));
+        tr.appendChild(ui.cell("Devices", String(experiment.devices.length), "num"));
+        tr.appendChild(ui.cell("Last data", ui.time(lastData(publication, experiment)), "nowrap"));
+        table.body.appendChild(tr);
+      });
+      c.body.appendChild(table.node);
+    }
+    target.appendChild(c.node);
+  }
+
+  /* --------------------------------------------------------- Experiment */
+
+  function renderExperiment(target, publication, id) {
+    var experiment = findExperiment(publication, id);
     if (!experiment) {
-      showView("missing-experiment");
+      target.appendChild(pageHead("Experiment not found", { crumbs: [["Experiments", "#experiments"]] }));
+      var missing = ui.card(null);
+      missing.body.appendChild(ui.empty("Experiment not found", "This dashboard has no active experiment at that address. Only active experiments are published.", "error"));
+      target.appendChild(missing.node);
       return;
     }
-    showView("experiment");
-    setText("[data-experiment-name]", experiment.name);
-    var badge = node("[data-experiment-status]");
-    if (badge) {
-      badge.textContent = experiment.status || "";
-      badge.hidden = !experiment.status;
+    var meta = ui.el("div", "experiment-meta");
+    if (experiment.experimenters.length) {
+      meta.appendChild(people(experiment.experimenters));
     }
-    setText("[data-experiment-devices]", experiment.devices);
-    var list = node("[data-experiment-device-list]");
-    if (list) {
-      clear(list);
-      var ids = experiment.deviceList || [];
-      if (!ids.length) {
-        empty(list, "No devices in this experiment.");
-      }
-      ids.forEach(function (deviceId) {
-        var known = (publication.batteries || []).some(function (row) {
-          return row.id === deviceId;
-        });
-        list.appendChild(deviceRow(deviceId, batteryReading(publication.batteries || [], deviceId), known));
+    meta.appendChild(windowOf(experiment, "No expiry"));
+    meta.appendChild(expState(experiment.status));
+    meta.appendChild(plotTypeTag(plotTypeName(publication, experiment.plotType)));
+    target.appendChild(pageHead(experiment.name, { crumbs: [["Experiments", "#experiments"]], meta: meta }));
+
+    var zone = root.OutpostHubPlots.zoneName();
+    var plots = ui.card("Plots", { id: "plots", aside: ui.el("span", "small muted", "Your time" + (zone ? ", " + zone : "")) });
+    var entry = publication.series ? publication.series[experiment.id] : null;
+    if (!publication.series) {
+      plots.body.appendChild(sectionMissing("Plot data unavailable"));
+    } else if (!experiment.devices.length) {
+      plots.body.appendChild(ui.empty("Nothing to plot yet", "This experiment has no devices."));
+    } else if (!entry || !entry.plots.length) {
+      plots.body.appendChild(ui.empty("No time plots", "This experiment's plot type has no time plots with columns. Histograms stay on the Gateway's own pages."));
+    } else {
+      var host = ui.el("div");
+      plots.body.appendChild(host);
+      root.OutpostHubPlots.render(host, experiment, entry, function (device) {
+        return root.OutpostHubPublication.labelOf(publication, device, experiment.id);
       });
     }
-    drawPlot(experiment, seriesFor(publication, experiment));
+    target.appendChild(plots.node);
+
+    var n = experiment.devices.length;
+    var devices = ui.card("Devices", { id: "devices", flush: true, aside: ui.el("span", "small muted", n + " device" + (n === 1 ? "" : "s")) });
+    if (!n) {
+      devices.body.appendChild(ui.empty("No devices in this experiment", "Devices are added on the Gateway."));
+    } else {
+      devices.body.appendChild(deviceTable(publication, experiment.devices, experiment.id));
+    }
+    target.appendChild(devices.node);
   }
 
-  function renderRoute() {
-    var views = document.querySelectorAll("[data-view]");
-    if (!current || !current.available) {
-      for (var i = 0; i < views.length; i += 1) {
-        views[i].hidden = true;
+  /* ------------------------------------------------------- Experimenters */
+
+  function fact(label, value) {
+    var row = ui.el("div");
+    row.appendChild(ui.el("dt", "", label));
+    var dd = ui.el("dd");
+    dd.appendChild(typeof value === "string" ? document.createTextNode(value) : value);
+    row.appendChild(dd);
+    return row;
+  }
+
+  function renderExperimenter(target, publication, name) {
+    var rows = root.OutpostHubPublication.experimentsOf(publication, name);
+    if (!rows.length) {
+      target.appendChild(pageHead("Experimenter not found", { crumbs: [["Experiments", "#experiments"]] }));
+      var missing = ui.card(null);
+      missing.body.appendChild(ui.empty("Experimenter not found", "No active experiment lists this name. Only active experiments are published.", "error"));
+      target.appendChild(missing.node);
+      return;
+    }
+    var key = String(name).trim().toLowerCase();
+    var spelled = rows[0].experimenters.filter(function (item) { return item.toLowerCase() === key; })[0];
+    target.appendChild(pageHead(spelled, { crumbs: [["Experiments", "#experiments"]] }));
+    var cards = ui.el("div", "experimenter-cards");
+    rows.forEach(function (experiment) {
+      var a = ui.el("a", "card experimenter-card");
+      a.href = experimentHref(experiment);
+      var head = ui.el("span", "experimenter-card__head");
+      var title = ui.el("span", "experimenter-card__name");
+      title.appendChild(ui.icon("experiments"));
+      title.appendChild(document.createTextNode(experiment.name));
+      head.appendChild(title);
+      head.appendChild(expState(experiment.status));
+      a.appendChild(head);
+      var facts = ui.el("dl", "experimenter-card__facts");
+      var n = experiment.devices.length;
+      var latest = lastData(publication, experiment);
+      facts.appendChild(fact("Window", windowOf(experiment)));
+      facts.appendChild(fact("Plot type", plotTypeTag(plotTypeName(publication, experiment.plotType))));
+      facts.appendChild(fact("Devices", n + " device" + (n === 1 ? "" : "s")));
+      facts.appendChild(fact("Last data", latest != null ? ui.time(latest) : ui.el("span", "muted", "None yet")));
+      a.appendChild(facts);
+      cards.appendChild(a);
+    });
+    target.appendChild(cards);
+  }
+
+  /* ----------------------------------------------------- shell and banners */
+
+  function setNav(view) {
+    var current = view === "home" ? "home" : "experiments";
+    var items = document.querySelectorAll("[data-nav]");
+    for (var i = 0; i < items.length; i += 1) {
+      var on = items[i].getAttribute("data-nav") === current;
+      items[i].classList.toggle("nav__item--active", on);
+      var link = items[i].querySelector(".nav__link");
+      if (link) {
+        if (on) {
+          link.setAttribute("aria-current", "page");
+        } else {
+          link.removeAttribute("aria-current");
+        }
       }
+    }
+  }
+
+  function renderSidebar(publication) {
+    var wrap = node("[data-sidebar-active]");
+    var list = clear(node("[data-sidebar-active-list]"));
+    var rows = (publication && publication.experiments) || [];
+    if (list) {
+      rows.slice(0, 8).forEach(function (experiment) {
+        var li = ui.el("li");
+        var a = ui.el("a");
+        a.href = experimentHref(experiment);
+        a.appendChild(ui.icon("experiments"));
+        a.appendChild(document.createTextNode(experiment.name));
+        li.appendChild(a);
+        list.appendChild(li);
+      });
+      if (rows.length > 8) {
+        var more = ui.el("li");
+        var all = ui.el("a", "", "All experiments");
+        all.href = "#experiments";
+        more.appendChild(all);
+        list.appendChild(more);
+      }
+    }
+    if (wrap) {
+      wrap.hidden = !rows.length;
+    }
+    var everyone = publication && publication.experiments ? root.OutpostHubPublication.people(publication) : [];
+    var peopleList = clear(node("[data-sidebar-people-list]"));
+    if (peopleList) {
+      everyone.forEach(function (person) {
+        var li = ui.el("li");
+        var a = ui.el("a");
+        a.href = personHref(person.name);
+        a.appendChild(ui.icon("person"));
+        a.appendChild(ui.el("span", "", person.name));
+        a.appendChild(ui.el("span", "sidebar-list__count", countOf(person.count)));
+        li.appendChild(a);
+        peopleList.appendChild(li);
+      });
+    }
+    var peopleWrap = node("[data-sidebar-people]");
+    if (peopleWrap) {
+      peopleWrap.hidden = !everyone.length;
+    }
+    var health = clear(node("[data-health]"));
+    if (!health) {
+      return;
+    }
+    if (!publication) {
+      return;
+    }
+    var status = publication.status;
+    var rowsOut = [];
+    var disk = null;
+    var checked = ui.epochOf(publication.checkedAt || publication.publishedAt);
+    if (checked != null) {
+      rowsOut.push(["Updated", null, ui.time(checked), "clock"]);
+    }
+    if (status) {
+      rowsOut.push(["Health", status.health.state, status.health.label, "pulse"]);
+      disk = status.diskPercent;
+    }
+    health.appendChild(ui.health(rowsOut, disk, publication.gateway.name));
+  }
+
+  function renderBanners(update, opts) {
+    var box = clear(node("[data-banners]"));
+    if (!box) {
+      return;
+    }
+    if (opts && opts.sample) {
+      box.appendChild(ui.banner(
+        "info",
+        "Sample dashboard",
+        "This is bundled example data, not a live Gateway. Open a Hub link from your Gateway's Cloud page to see your own devices."
+      ));
+    }
+    if (update.state === "stale") {
+      var text = (update.error ? update.error + " " : "") + "The dashboard below is from the last good read" + (update.readAt ? ", " + ui.ago(update.readAt / 1000) : "") + ".";
+      box.appendChild(ui.banner("warn", "Showing the last good read", text));
+    }
+    var publication = update.publication;
+    if (publication && publication.unavailable.length) {
+      var names = publication.unavailable.map(function (name) { return SECTIONS[name] || name; });
+      box.appendChild(ui.banner("warn", "Part of this dashboard is missing", "When it published, the Gateway could not read " + names.join(", ") + "."));
+    }
+  }
+
+  function renderFooter(publication) {
+    var meta = clear(node("[data-footer-meta]"));
+    if (!meta || !publication) {
+      return;
+    }
+    var parts = [];
+    if (publication.generation) {
+      parts.push("Generation " + publication.generation);
+    }
+    if (publication.status && publication.status.version) {
+      parts.push("Outpost " + publication.status.version);
+    }
+    meta.textContent = parts.join(" · ");
+  }
+
+  function renderState(target, update, opts) {
+    var c = ui.card(null);
+    if (update.state === "loading") {
+      c.body.appendChild(ui.empty("Loading the dashboard", "Reading dashboard.json from " + (PROVIDERS[opts.provider] || "the link") + "."));
+    } else {
+      var box = ui.empty("Dashboard unavailable", update.error || "The dashboard could not be read.", "error");
+      var actions = ui.el("div", "empty__actions");
+      var again = ui.el("button", "btn", "Try again");
+      again.type = "button";
+      again.addEventListener("click", function () {
+        if (opts.onRefresh) {
+          opts.onRefresh();
+        }
+      });
+      var other = ui.el("button", "btn", "Open another gateway");
+      other.type = "button";
+      other.addEventListener("click", function () {
+        if (opts.onOpen) {
+          opts.onOpen();
+        }
+      });
+      actions.appendChild(again);
+      actions.appendChild(other);
+      box.appendChild(actions);
+      c.body.appendChild(box);
+    }
+    target.appendChild(c.node);
+  }
+
+  function draw() {
+    var update = last.update;
+    var opts = last.opts;
+    var target = node("[data-content]");
+    if (!update || !target) {
       return;
     }
     var where = route();
-    lastRoute = where;
+    var publication = update.publication;
+    var key = (publication ? publication.generation + "|" + publication.publishedAt : update.state) + "|" + where.view + "|" + (where.id || "");
+    renderBanners(update, opts);
+    renderSidebar(publication);
+    renderFooter(publication);
+    setNav(where.view);
+    if (key === last.key) {
+      return;
+    }
+    last.key = key;
+    clear(target);
+    if (!publication) {
+      renderState(target, update, opts);
+      return;
+    }
+    if (opts.sample) {
+      document.title = "Sample · Outpost Hub";
+    } else if (publication.gateway.name) {
+      document.title = publication.gateway.name + " · Outpost Hub";
+    }
     if (where.view === "experiments") {
-      showView("experiments");
+      renderExperiments(target, publication);
     } else if (where.view === "experiment") {
-      renderExperiment(current, where.id);
+      renderExperiment(target, publication, where.id);
+    } else if (where.view === "experimenter") {
+      renderExperimenter(target, publication, where.id);
     } else {
-      showView("home");
+      renderHome(target, publication, opts);
     }
   }
 
-  function render(publication, sourceLabel) {
-    var content = node("[data-publication]");
-    var missing = node("[data-publication-missing]");
+  function show(update, opts) {
+    last.update = update;
+    last.opts = opts || last.opts || {};
     if (!listening && root.addEventListener) {
       listening = true;
-      root.addEventListener("hashchange", renderRoute);
+      root.addEventListener("hashchange", function () {
+        draw();
+        if (root.scrollTo) {
+          root.scrollTo(0, 0);
+        }
+      });
     }
-    setText("[data-source]", sourceLabel || "Published dashboard.");
-    current = publication && publication.available ? publication : null;
-    if (!current) {
-      if (content) {
-        content.hidden = true;
-      }
-      if (missing) {
-        missing.hidden = false;
-      }
-      setText("[data-publication-missing-text]", (publication && publication.error) || "The publication is missing or unreadable.");
-      setText("[data-gateway]", "Gateway");
-      setText("[data-published]", "");
-      renderRoute();
-      return;
-    }
-    if (content) {
-      content.hidden = false;
-    }
-    if (missing) {
-      missing.hidden = true;
-    }
-    setText("[data-gateway]", publication.gateway_name);
-    setText("[data-experiments-gateway]", publication.gateway_name);
-    setText("[data-generation]", publication.generation);
-    setText("[data-collection]", publication.collection);
-    setText("[data-drive]", publication.drive);
-    setText("[data-last-file]", publication.last_file);
-    var published = setText("[data-published]", relativeTime(publication.published_at) || publication.published_at);
-    if (published && published.setAttribute && publication.published_at) {
-      published.setAttribute("datetime", publication.published_at);
-      published.setAttribute("title", publication.published_at);
-    }
-    var experiments = publication.experiments || [];
-    setCount("[data-nav-experiment-count]", experiments.length);
-    renderDevices(publication.batteries || []);
-    renderHomeExperiments(experiments);
-    renderExperimentCards(publication);
-    renderFiles(publication.files || []);
-    renderRoute();
+    draw();
   }
 
   root.OutpostHubView = {
-    render: render,
+    show: show,
     route: route,
-    relativeTime: relativeTime,
-    fileSize: fileSize,
   };
 })(window);

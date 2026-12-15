@@ -1,4 +1,29 @@
 <!doctype html>
+<!--
+  Outpost Hub: the Gateway's page frame (Hublink-Gateway-Outpost
+  outpost/web/templates/base.html) around one published dashboard.json.
+  Styles, fonts, images, the chart theme, the sidebar script, and Plotly come
+  from gateway/ (scripts/sync-styles.sh); css/hub.css adds only Hub layout.
+
+  Two views, chosen before first paint by html.hub-dashboard (set when the
+  URL has ?provider= or ?sample):
+    [data-landing]           no link: header, open form, remembered gateways
+    [data-shell]             a dashboard in the Gateway's frame
+
+  Script contract:
+    [data-open-form]         open.js: the pasted Hub link; [data-open-error]
+    [data-remembered-section] open.js: shown only when this browser has gateways
+    [data-remembered]        open.js: one card per remembered gateway
+    [data-landing-title]     Welcome back / Welcome to Outpost Hub
+    [data-content]           view.js renders Home, Experiments, or one experiment
+    [data-banners]           stale read and missing-section banners
+    [data-nav]               Home and Experiments; view.js marks the current one
+    [data-sidebar-active]    active experiment shortcuts ([data-sidebar-active-list])
+    [data-health]            the Gateway card from the published status
+    [data-footer-meta]       generation and Outpost version
+    [data-open-another]      back to the landing page
+    [data-preview-bar]       Local preview controls, localhost only (preview.js)
+-->
 <html lang="en" class="dark">
 <head>
   <meta charset="utf-8">
@@ -6,230 +31,203 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#101418">
   <title>Outpost Hub · Hublink Outpost</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="img/favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16x16.png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-  <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/tokens.css?v=20261214m">
-  <link rel="stylesheet" href="css/app.css?v=20261214m">
+  <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="img/icon-512.png">
+  <link rel="preload" href="gateway/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="gateway/css/tokens.css">
+  <link rel="stylesheet" href="gateway/css/base.css">
+  <link rel="stylesheet" href="gateway/css/components.css">
+  <link rel="stylesheet" href="gateway/css/pages.css">
+  <link rel="stylesheet" href="css/hub.css">
+  <script>(function (d) { d.classList.add("js"); try { var q = new URLSearchParams(location.search); if (q.has("provider") || q.has("sample")) d.classList.add("hub-dashboard"); if (localStorage.getItem("outpost.sidebar") === "collapsed") d.classList.add("sidebar-collapsed"); } catch (e) {} })(document.documentElement);</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="shell monitor" data-monitor>
-    <aside class="sidebar">
+
+  <div class="hub-landing" data-landing>
+    <div class="hub-landing__art hub-landing__art--corner" aria-hidden="true"><svg viewBox="0 0 600 320" fill="none" aria-hidden="true" focusable="false" style="color:var(--color-accent,#159be5)">
+        <defs>
+          <linearGradient id="landing-corner-fade-left" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="600" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity="0.85"/><stop offset="0.25" stop-color="currentColor" stop-opacity="0.78"/><stop offset="0.55" stop-color="currentColor" stop-opacity="0.28"/><stop offset="0.85" stop-color="currentColor" stop-opacity="0.06"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
+        </defs>
+        <g stroke="url(#landing-corner-fade-left)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M -30 -54 C 38 -35 94 23 125 87 S 200 161 272 150 S 414 166 650 256" stroke-width="1.0" opacity="0.18"/>
+          <path d="M -30 -32 C 47 -15 100 40 135 106 S 215 180 288 171 S 426 185 650 274" stroke-width="1.0" opacity="0.3"/>
+          <path d="M -30 -10 C 56 5 106 57 145 125 S 230 199 304 192 S 438 204 650 292" stroke-width="1.0" opacity="0.44"/>
+          <path d="M -30 12 C 65 25 112 74 155 144 S 245 218 320 213 S 450 223 650 310" stroke-width="1.8" opacity="1"/>
+          <path d="M -30 34 C 74 45 118 91 165 163 S 260 237 336 234 S 462 242 650 328" stroke-width="1.0" opacity="0.16"/>
+          <path d="M -30 56 C 83 65 124 108 175 182 S 275 256 352 255 S 474 261 650 346" stroke-width="1.0" opacity="0.11"/>
+          <path d="M -30 78 C 92 85 130 125 185 201 S 290 275 368 276 S 486 280 650 364" stroke-width="1.0" opacity="0.075"/>
+          <path d="M -30 100 C 101 105 136 142 195 220 S 305 294 384 297 S 498 299 650 382" stroke-width="1.0" opacity="0.055"/>
+        </g>
+      </svg></div>
+    <div class="hub-landing__art hub-landing__art--corner hub-landing__art--mirror" aria-hidden="true"><svg viewBox="0 0 600 320" fill="none" aria-hidden="true" focusable="false" style="color:var(--color-accent,#159be5)">
+        <defs>
+          <linearGradient id="landing-corner-fade-right" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="600" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity="0.85"/><stop offset="0.25" stop-color="currentColor" stop-opacity="0.78"/><stop offset="0.55" stop-color="currentColor" stop-opacity="0.28"/><stop offset="0.85" stop-color="currentColor" stop-opacity="0.06"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
+        </defs>
+        <g stroke="url(#landing-corner-fade-right)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M -30 -54 C 38 -35 94 23 125 87 S 200 161 272 150 S 414 166 650 256" stroke-width="1.0" opacity="0.18"/>
+          <path d="M -30 -32 C 47 -15 100 40 135 106 S 215 180 288 171 S 426 185 650 274" stroke-width="1.0" opacity="0.3"/>
+          <path d="M -30 -10 C 56 5 106 57 145 125 S 230 199 304 192 S 438 204 650 292" stroke-width="1.0" opacity="0.44"/>
+          <path d="M -30 12 C 65 25 112 74 155 144 S 245 218 320 213 S 450 223 650 310" stroke-width="1.8" opacity="1"/>
+          <path d="M -30 34 C 74 45 118 91 165 163 S 260 237 336 234 S 462 242 650 328" stroke-width="1.0" opacity="0.16"/>
+          <path d="M -30 56 C 83 65 124 108 175 182 S 275 256 352 255 S 474 261 650 346" stroke-width="1.0" opacity="0.11"/>
+          <path d="M -30 78 C 92 85 130 125 185 201 S 290 275 368 276 S 486 280 650 364" stroke-width="1.0" opacity="0.075"/>
+          <path d="M -30 100 C 101 105 136 142 195 220 S 305 294 384 297 S 498 299 650 382" stroke-width="1.0" opacity="0.055"/>
+        </g>
+      </svg></div>
+
+    <header class="hub-landing__head">
+      <a class="brand hub-brand" href="./">
+        <span class="brand__text">
+          <span class="hub-brand__line"><span class="brand__name">Outpost</span><span class="brand__name hub-brand__hub">Hub</span></span>
+          <span class="brand__by">by Hublink</span>
+        </span>
+      </a>
+      <a class="hub-landing__repo" href="https://github.com/Neurotech-Hub/OutpostHub" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4.5h5.5V10M19.5 4.5 11 13M18 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1H10"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
+    </header>
+
+    <main class="hub-landing__main" id="main-landing">
+      <section class="hub-landing__hero" aria-labelledby="landing-title">
+        <div class="hub-landing__art hub-landing__art--hero" aria-hidden="true"><svg viewBox="0 0 1200 320" fill="none" aria-hidden="true" focusable="false" style="color:var(--color-accent,#159be5)">
+        <defs>
+          <linearGradient id="landing-hero-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="0.12" stop-color="currentColor" stop-opacity="0.25"/><stop offset="0.38" stop-color="currentColor" stop-opacity="0.65"/><stop offset="0.65" stop-color="currentColor" stop-opacity="0.65"/><stop offset="0.83" stop-color="currentColor" stop-opacity="0.95"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
+        </defs>
+        <g stroke="url(#landing-hero-fade)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M -40 161 C 70 85 125 68 228 120 S 372 171 480 112 S 646 56 744 81 S 894 141 1000 31 S 1135 -39 1240 53" stroke-width="1.0" opacity="0.18"/>
+          <path d="M -40 180 C 70 102 125 89 228 139 S 372 191 480 129 S 646 74 744 102 S 894 158 1000 51 S 1135 -17 1240 75" stroke-width="1.0" opacity="0.3"/>
+          <path d="M -40 199 C 70 119 125 110 228 158 S 372 211 480 146 S 646 92 744 123 S 894 175 1000 71 S 1135 5 1240 97" stroke-width="1.0" opacity="0.44"/>
+          <path d="M -40 218 C 70 136 125 131 228 177 S 372 231 480 163 S 646 110 744 144 S 894 192 1000 91 S 1135 27 1240 119" stroke-width="1.8" opacity="1"/>
+          <path d="M -40 237 C 70 153 125 152 228 196 S 372 251 480 180 S 646 128 744 165 S 894 209 1000 111 S 1135 49 1240 141" stroke-width="1.0" opacity="0.16"/>
+          <path d="M -40 256 C 70 170 125 173 228 215 S 372 271 480 197 S 646 146 744 186 S 894 226 1000 131 S 1135 71 1240 163" stroke-width="1.0" opacity="0.11"/>
+          <path d="M -40 275 C 70 187 125 194 228 234 S 372 291 480 214 S 646 164 744 207 S 894 243 1000 151 S 1135 93 1240 185" stroke-width="1.0" opacity="0.075"/>
+        </g>
+      </svg></div>
+        <div class="hub-landing__intro">
+          <h1 class="hub-landing__title" id="landing-title" data-landing-title>Welcome to Outpost Hub.</h1>
+          <p class="hub-landing__lede">Monitor devices, follow experiments and access your research data from anywhere.</p>
+          <a class="hub-landing__sample" href="?sample">View sample dashboard<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+
+        <section class="card hub-landing__open" aria-labelledby="open-title">
+          <form class="stack" data-open-form novalidate>
+            <div>
+              <h2 class="hub-landing__open-title" id="open-title">Open a gateway</h2>
+              <p class="small muted">Find your dashboard link on your Outpost Gateway's Cloud page.</p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="f-dashboard-link">Outpost Hub link</label>
+              <div class="hub-landing__input">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>
+                <input class="input input--mono" id="f-dashboard-link" name="dashboardLink" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…/?provider=…" aria-describedby="f-dashboard-link-hint">
+              </div>
+              <p class="field__hint" id="f-dashboard-link-hint">Google Drive, Dropbox, or GitHub. The file is read without signing in, and this page never contacts the Gateway.</p>
+            </div>
+            <div class="banner banner--error" role="alert" data-open-error hidden>
+              <span class="banner__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5l5 5M14.5 9.5l-5 5"/></svg></span>
+              <div class="banner__body"><div class="banner__text"><p data-open-error-text></p></div></div>
+            </div>
+            <button class="btn btn--primary hub-landing__submit" type="submit">Open dashboard<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <p class="hub-landing__note"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 5 6v5.5c0 4.2 3 7.6 7 9 4-1.4 7-4.8 7-9V6zM9 12l2 2 4-4"/></svg>No account required</p>
+          </form>
+        </section>
+      </section>
+
+      <section class="hub-gateways" aria-labelledby="gateways-title" data-remembered-section hidden>
+        <div class="hub-gateways__head">
+          <h2 class="hub-gateways__title" id="gateways-title">Your gateways</h2>
+          <p class="small muted">Saved on this browser</p>
+        </div>
+        <div class="hub-gateways__grid" data-remembered></div>
+        <p class="hub-gateways__note">Gateway details reflect the last retrieved publication.</p>
+      </section>
+    </main>
+
+    <footer class="hub-landing__foot">
+      <p class="hub-landing__tagline"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 18.5h10.2a3.8 3.8 0 0 0 .5-7.55 5.6 5.6 0 0 0-10.75-1.2A4.15 4.15 0 0 0 7 18.5z"/></svg>Your data. Your storage.</p>
+      <p class="hub-landing__services">Google Drive · Dropbox · GitHub</p>
+    </footer>
+  </div>
+
+  <div class="shell" data-shell>
+    <aside class="sidebar" id="sidebar" data-sidebar>
       <div class="sidebar__head">
-        <a class="brand" href="./">
-          <picture>
-            <source srcset="img/mark.webp" type="image/webp">
-            <img class="brand__mark" src="img/mark.png" width="44" height="32" alt="">
-          </picture>
+        <a class="brand hub-brand" href="./">
           <span class="brand__text">
-            <span class="brand__name">Outpost Hub</span>
+            <span class="hub-brand__line"><span class="brand__name">Outpost</span><span class="brand__name hub-brand__hub">Hub</span></span>
             <span class="brand__by">by Hublink</span>
           </span>
         </a>
+        <button type="button" class="btn btn--icon btn--ghost sidebar__close" data-shell-close aria-label="Close menu"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
-      <nav class="nav" aria-label="Dashboard">
-        <a class="nav__link" href="#home" data-nav="home">Home</a>
-        <a class="nav__link" href="#experiments" data-nav="experiments">Experiments <span class="count" data-nav-experiment-count></span></a>
+      <button type="button" class="sidebar__collapse" data-shell-toggle aria-controls="sidebar" aria-expanded="true" aria-label="Collapse sidebar"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.5 6l6 6-6 6"/></svg></button>
+      <nav class="nav" aria-label="Primary">
+        <p class="nav__heading" aria-hidden="true">Menu</p>
+        <ul class="nav__list">
+          <li class="nav__item nav__item--active" data-label="Home" data-nav="home"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 10.25 12 3.5l8.5 6.75V19.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg><a class="nav__link" href="#home" aria-current="page">Home</a></li>
+          <li class="nav__item" data-label="Experiments" data-nav="experiments"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3.5h6M10 3.5v6.25l-5.4 8.9A1.6 1.6 0 0 0 5.97 21h12.06a1.6 1.6 0 0 0 1.37-2.35L14 9.75V3.5M7.2 15h9.6"/></svg><a class="nav__link" href="#experiments">Experiments</a></li>
+        </ul>
       </nav>
+      <div class="sidebar-shortcuts">
+        <nav class="sidebar-list" aria-label="Active experiments" data-sidebar-active hidden>
+          <p class="nav__heading">Active</p>
+          <ul data-sidebar-active-list></ul>
+        </nav>
+        <nav class="sidebar-list" aria-label="Experimenters" data-sidebar-people hidden>
+          <p class="nav__heading">Experimenters</p>
+          <ul data-sidebar-people-list></ul>
+        </nav>
+      </div>
       <div class="sidebar__foot">
-        <p class="small muted">Remote viewer for a published dashboard</p>
-        <a class="btn" href="./">Open another gateway</a>
+        <div class="sidebar__health" data-health></div>
+        <a class="sidebar-prefs" href="./" data-open-another><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 18.5h10.2a3.8 3.8 0 0 0 .5-7.55 5.6 5.6 0 0 0-10.75-1.2A4.15 4.15 0 0 0 7 18.5z"/></svg><span>Open another gateway</span></a>
       </div>
     </aside>
+    <div class="shell__backdrop" data-shell-backdrop hidden></div>
 
-    <div class="shell__main">
-      <main class="page" id="main">
-        <div class="banner banner--error" data-drive-error hidden>
-          <p data-drive-error-text></p>
-        </div>
-        <div class="banner banner--ok" data-drive-ok hidden>
-          <p data-drive-ok-text></p>
-        </div>
-        <div class="banner banner--warn" data-stale hidden>
-          <p data-stale-text></p>
-        </div>
-        <form class="setup-form card" data-drive-key-form hidden>
-          <label>
-            Drive API key
-            <input name="driveApiKey" autocomplete="off" spellcheck="false">
-          </label>
-          <div class="actions">
-            <button class="btn btn--primary" type="submit">Save Drive API key</button>
-          </div>
-        </form>
+    <div class="shell__main" data-shell-main>
+      <div class="shell__bar">
+        <button type="button" class="btn btn--icon btn--ghost shell__menu" data-shell-toggle aria-controls="sidebar" aria-expanded="false" aria-label="Menu"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
+      </div>
 
-        <section class="card empty-state" data-publication-missing hidden>
-          <p class="empty-state__title">Publication unavailable</p>
-          <p class="muted" data-publication-missing-text>The publication is missing or unreadable.</p>
-        </section>
-
-        <div data-publication>
-          <section class="view" data-view="home" aria-labelledby="home-title">
-            <header class="monitor-head">
-              <div class="monitor-head__title">
-                <p class="small muted" data-source>No publication is loaded.</p>
-                <h1 id="home-title" data-gateway>Gateway</h1>
-                <p class="monitor-head__meta">
-                  <span data-status><span class="status-dot" data-status-dot></span><span data-status-label>Off</span></span>
-                  <span class="muted">Published <time data-published>—</time></span>
-                </p>
-              </div>
-              <div class="actions monitor-head__actions">
-                <button class="btn" type="button" data-refresh hidden>Refresh</button>
-              </div>
-            </header>
-
-            <div class="monitor-grid">
-              <section class="card" aria-labelledby="status-title">
-                <h2 id="status-title">Gateway status</h2>
-                <dl class="facts">
-                  <dt>Collection</dt>
-                  <dd data-collection>—</dd>
-                  <dt>USB drive</dt>
-                  <dd data-drive>—</dd>
-                  <dt>Last file</dt>
-                  <dd class="mono" data-last-file>—</dd>
-                  <dt>Generation</dt>
-                  <dd class="mono" data-generation>—</dd>
-                </dl>
-              </section>
-
-              <section class="card" aria-labelledby="devices-title">
-                <h2 id="devices-title">Devices <span class="count" data-device-count>0</span></h2>
-                <ul class="row-list" data-devices></ul>
-              </section>
-
-              <section class="card" aria-labelledby="home-experiments-title">
-                <h2 id="home-experiments-title">Experiments <span class="count" data-experiment-count>0</span></h2>
-                <ul class="row-list" data-experiments></ul>
-                <p class="card-note"><a href="#experiments">All experiments</a></p>
-              </section>
-
-              <section class="card" aria-labelledby="files-title">
-                <h2 id="files-title">Files <span class="count" data-file-count>0</span></h2>
-                <ul class="row-list" data-files></ul>
-                <p class="small muted card-note">File contents stay on the Gateway. This list names the files it collected.</p>
-              </section>
-
-              <section class="card monitor-grid__wide" aria-labelledby="connection-title">
-                <h2 id="connection-title">Connection</h2>
-                <dl class="facts">
-                  <dt>Service</dt>
-                  <dd data-service>Published dashboard</dd>
-                  <dt>Destination</dt>
-                  <dd data-destination>None</dd>
-                  <dt>Scope</dt>
-                  <dd class="mono" data-scope>none</dd>
-                  <dt>Refresh</dt>
-                  <dd data-refresh-status>—</dd>
-                  <dt>Last refresh</dt>
-                  <dd class="mono" data-last-refresh>—</dd>
-                  <dt>Requests</dt>
-                  <dd class="num" data-request-count>0</dd>
-                </dl>
-                <p class="small muted card-note" data-connect-help>Opening a dashboard link reads the published file. It does not start sign-in.</p>
-              </section>
-            </div>
-          </section>
-
-          <section class="view" data-view="experiments" aria-labelledby="experiments-title" hidden>
-            <header class="monitor-head">
-              <div class="monitor-head__title">
-                <h1 id="experiments-title">Experiments</h1>
-                <p class="monitor-head__meta muted"><span data-experiments-gateway></span></p>
-              </div>
-            </header>
-            <div class="experiment-cards" data-experiment-cards></div>
-            <p class="muted" data-experiments-empty hidden>No experiments in this publication.</p>
-          </section>
-
-          <section class="view" data-view="experiment" aria-labelledby="experiment-title" hidden>
-            <p class="crumbs"><a href="#experiments">Experiments</a></p>
-            <header class="monitor-head">
-              <div class="monitor-head__title">
-                <h1 id="experiment-title" data-experiment-name>Experiment</h1>
-                <p class="monitor-head__meta">
-                  <span class="badge" data-experiment-status hidden></span>
-                  <span class="muted mono small" data-experiment-devices></span>
-                </p>
-              </div>
-            </header>
-
-            <section class="card" aria-labelledby="plots-title">
-              <h2 id="plots-title">Plots</h2>
-              <p class="small muted card-note card-note--lead">Schema 1 publishes one value per device, so each device is one trace. Plot layout and column names arrive with the next publication format.</p>
-              <div class="plot" data-experiment-plot role="img" aria-label="Experiment plot"></div>
-              <p class="small muted" data-plot-status hidden></p>
-            </section>
-
-            <section class="card" aria-labelledby="experiment-devices-title">
-              <h2 id="experiment-devices-title">Devices</h2>
-              <ul class="row-list" data-experiment-device-list></ul>
-            </section>
-          </section>
-
-          <section class="view" data-view="missing-experiment" hidden>
-            <p class="crumbs"><a href="#experiments">Experiments</a></p>
-            <section class="card empty-state">
-              <p class="empty-state__title">Experiment not found</p>
-              <p class="muted">This publication has no experiment with that address.</p>
-            </section>
-          </section>
-        </div>
+      <main id="main" class="page">
+        <div class="stack" data-banners></div>
+        <div class="stack" data-content></div>
       </main>
 
       <footer class="site-foot">
-        <p>Hublink Outpost™ developed at the <a href="https://neurotechhub.wustl.edu">Neurotech Hub</a></p>
+        <div class="site-foot__inner">
+          <p class="small muted" data-footer-meta></p>
+          <p class="site-foot__credit">Hublink Outpost™ developed at the <a href="https://neurotechhub.wustl.edu">Neurotech Hub</a></p>
+        </div>
       </footer>
     </div>
   </div>
 
-  <div class="open-overlay" data-open-page hidden>
-    <section class="card open-dialog" role="dialog" aria-modal="true" aria-labelledby="open-title" aria-describedby="open-text">
-      <h1 class="open-dialog__title" id="open-title">Open a gateway</h1>
-      <p class="open-dialog__text" id="open-text">Enter a dashboard link from your Outpost gateway to view experiments and monitor connected devices.</p>
-      <form class="setup-form" data-open-form>
-        <label>
-          Outpost Hub link
-          <input name="dashboardLink" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste your Outpost Hub link" required>
-        </label>
-        <div class="actions">
-          <button class="btn btn--primary" type="submit">Open dashboard</button>
-        </div>
-      </form>
-      <div class="banner banner--error" data-open-error hidden>
-        <p data-open-error-text></p>
-      </div>
-      <p class="small muted open-dialog__note">Google Drive, Dropbox, and GitHub. Your data stays in your storage. This page needs no account and does not call the Gateway.</p>
-
-      <div class="open-dialog__remembered">
-        <h2 id="remembered-title">Remembered gateways</h2>
-        <p class="small muted" data-remembered-empty>Opened dashboard links stay in this browser. Nothing is stored on a server.</p>
-        <ul class="remembered" data-remembered aria-labelledby="remembered-title"></ul>
-      </div>
-    </section>
-  </div>
-
-  <div class="preview-bar" data-preview-bar role="toolbar" aria-label="Local preview" hidden>
-    <span class="preview-bar__label small">Local preview</span>
-    <button class="btn btn--sm" type="button" data-preview-action="sample">Show sample</button>
-    <button class="btn btn--sm" type="button" data-preview-action="open">Open sample</button>
+  <div class="hub-preview-bar" data-preview-bar role="toolbar" aria-label="Local preview" hidden>
+    <span class="hub-preview-bar__label">Local preview</span>
+    <button class="btn btn--sm" type="button" data-preview-action="landing">Landing</button>
+    <button class="btn btn--sm" type="button" data-preview-action="sample">Sample</button>
     <button class="btn btn--sm" type="button" data-preview-action="stale">Stale</button>
-    <button class="btn btn--sm" type="button" data-preview-action="missing">Missing</button>
+    <button class="btn btn--sm" type="button" data-preview-action="missing">Unavailable</button>
     <button class="btn btn--sm" type="button" data-preview-action="clear">Clear remembered</button>
   </div>
 
-  <script src="config.js?v=20261214m"></script>
-  <script src="js/publication.js?v=20261214m"></script>
-  <script src="js/view.js?v=20261214m"></script>
-  <script src="js/drive.js?v=20261214m"></script>
-  <script src="js/references.js?v=20261214m"></script>
-  <script src="js/anonymous.js?v=20261214m"></script>
-  <script src="js/public.js?v=20261214m"></script>
-  <script src="js/open.js?v=20261214m"></script>
-  <script src="js/preview.js?v=20261214m"></script>
-  <script src="js/app.js?v=20261214m"></script>
+  <script src="config.js"></script>
+  <script src="gateway/js/chart_theme.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/references.js"></script>
+  <script src="js/publication.js"></script>
+  <script src="js/plots.js"></script>
+  <script src="js/view.js"></script>
+  <script src="js/source.js"></script>
+  <script src="js/open.js"></script>
+  <script src="js/preview.js"></script>
+  <script src="js/app.js"></script>
+  <script src="gateway/js/shell.js" defer></script>
 </body>
 </html>

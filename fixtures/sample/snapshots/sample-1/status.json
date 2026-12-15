@@ -1,6 +1,0 @@
-{
-  "gateway_name": "Sample Gateway",
-  "collection": "idle",
-  "drive": "present",
-  "last_file": "BEAM001/reading.csv"
-}

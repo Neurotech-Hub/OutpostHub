@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" fill="none" aria-hidden="true" style="color:var(--color-accent,#159be5)">
+  <defs>
+    <linearGradient id="corner-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="600" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity="0.85"/><stop offset="0.25" stop-color="currentColor" stop-opacity="0.78"/><stop offset="0.55" stop-color="currentColor" stop-opacity="0.28"/><stop offset="0.85" stop-color="currentColor" stop-opacity="0.06"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
+  </defs>
+  <g stroke="url(#corner-fade)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -30 -54 C 38 -35 94 23 125 87 S 200 161 272 150 S 414 166 650 256" stroke-width="1.0" opacity="0.18"/>
+    <path d="M -30 -32 C 47 -15 100 40 135 106 S 215 180 288 171 S 426 185 650 274" stroke-width="1.0" opacity="0.3"/>
+    <path d="M -30 -10 C 56 5 106 57 145 125 S 230 199 304 192 S 438 204 650 292" stroke-width="1.0" opacity="0.44"/>
+    <path d="M -30 12 C 65 25 112 74 155 144 S 245 218 320 213 S 450 223 650 310" stroke-width="1.8" opacity="1"/>
+    <path d="M -30 34 C 74 45 118 91 165 163 S 260 237 336 234 S 462 242 650 328" stroke-width="1.0" opacity="0.16"/>
+    <path d="M -30 56 C 83 65 124 108 175 182 S 275 256 352 255 S 474 261 650 346" stroke-width="1.0" opacity="0.11"/>
+    <path d="M -30 78 C 92 85 130 125 185 201 S 290 275 368 276 S 486 280 650 364" stroke-width="1.0" opacity="0.075"/>
+    <path d="M -30 100 C 101 105 136 142 195 220 S 305 294 384 297 S 498 299 650 382" stroke-width="1.0" opacity="0.055"/>
+  </g>
+</svg>

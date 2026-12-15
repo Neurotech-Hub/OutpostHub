@@ -1,0 +1,239 @@
+/* Design tokens. Every color, size and typeface in the UI is defined here;
+   base.css, components.css and pages.css reference these variables only.
+   UI.md explains the choices.
+
+   :root holds what does not change with the theme: typefaces, type scale,
+   spacing, radii, layout and the brand palette. .dark holds the semantic
+   colors (surfaces, text, accent, status, chart) and shadows. base.html sets
+   <html class="dark">. A light theme is one more block of the same names. */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Fira Mono";
+  src: url("../fonts/fira-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Fira Mono";
+  src: url("../fonts/fira-mono-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Typefaces.
+     --font-ui    labels, prose and numbers. Measurements add
+                  font-variant-numeric: tabular-nums (.num, .stat__value).
+     --font-mono  identifiers: paths, device ids, MAC addresses, column keys,
+                  JSON, commands. */
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Fira Mono", Menlo, "DejaVu Sans Mono", Consolas, monospace;
+
+  /* Type scale */
+  --text-2xs: 0.6875rem; /* 11px  endorsement, dense badges */
+  --text-xs: 0.75rem;    /* 12px  labels, badges, table heads */
+  --text-sm: 0.8125rem;  /* 13px  tables, hints, controls */
+  --text-md: 0.875rem;   /* 14px  body */
+  --text-lg: 1rem;       /* 16px  card and section titles */
+  --text-xl: 1.5rem;     /* 24px  page title */
+  --text-stat: 1.875rem; /* 30px  stat numerals */
+  --text-kpi: 5em;       /* Home KPI numerals, relative to the card text */
+  --text-display: clamp(1.75rem, 1.2rem + 2.2vw, 2.5rem); /* 28-40px  error page title */
+  --text-brand: 1.625rem; /* 26px  Outpost wordmark */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --leading-tight: 1.25;
+  --leading-body: 1.55;
+  --tracking-label: 0.04em;
+  --tracking-endorse: 0.18em;
+
+  /* Brand palette. Artwork and identity only; components use the semantic
+     tokens in .dark. */
+  --brand-maroon: #7a1208;
+  --brand-field-orange: #e64b17;
+  --brand-ember: #ff6005;
+  --brand-amber: #ff8a3d;
+  --brand-sand: #f7f1ea;
+  --brand-charcoal: #0f1822;
+
+  /* Spacing: 4px steps */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Shape */
+  --radius-xs: 4px;      /* chart bars, meters */
+  --radius-sm: 6px;      /* tags, segmented items */
+  --radius-md: 10px;     /* inputs, banners, popovers, code */
+  --radius-lg: 16px;     /* cards */
+  --radius-full: 999px;  /* badges, status dots */
+  --border: 1px solid var(--color-border);
+
+  /* Layout. Window breakpoints are 640px (phone), 1024px (sidebar or
+     drawer), 860px (plot type dialog) and 1100px (Gateway columns); media
+     queries cannot read variables, so those values are written out where
+     they are used. Content grids use container queries instead. */
+  --page-max: 80rem;           /* 1280px content width; .page--wide removes it */
+  --gutter: var(--space-5);
+  --sidebar-width: 15.5rem;    /* 248px */
+  --sidebar-collapsed: 5rem;   /* 80px: mark and icons */
+  --topbar-height: 4rem;
+  --control-height: 2.5rem;    /* 40px */
+  --control-height-sm: 2rem;   /* 32px */
+  --mark-width: 2.75rem;       /* 44px sidebar mark */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --duration: 160ms;
+
+  /* Names read by the chart scripts (viewer.js, experiment_plots.js,
+     home.js) and by older rules. Each points at a semantic token. */
+  --color-bg: var(--color-canvas);
+  --color-ink: var(--color-text);
+  --color-ink-muted: var(--color-text-secondary);
+  --color-ink-faint: var(--color-text-muted);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Surfaces. Deep graphite with a slight cool undertone. */
+  --color-canvas: #0d1016;
+  --color-sidebar: #11151c;         /* sidebar only */
+  --color-surface: #151a22;
+  --color-surface-sunken: #10151b;  /* inputs, code, table heads */
+  --color-surface-deep: #0d1217;    /* Gateway card, a step under sunken */
+  --color-surface-raised: #1b222c;  /* popovers, menus, raised controls */
+  --color-surface-hover: #242c36;
+  --color-border: #29333e;
+  --color-border-strong: #6a7580;   /* control outlines: 3.7:1 on surface, 3.0:1 on surface-hover */
+  --color-overlay: rgb(5 7 9 / 0.66);
+  /* Chevron for selects, drawn in --color-text-muted. */
+  --icon-select: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238e9aa8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E");
+  /* Sidebar artwork. The fade keeps the pattern off the lockup and nav. */
+  --sidebar-art: url("../img/topo.webp");
+  --sidebar-art-opacity: 0.5;
+  --sidebar-art-fade: linear-gradient(to bottom, transparent 0%, transparent 32%, #000 100%);
+  --kpi-art-nodes: url("../img/kpi-nodes.webp");
+  --kpi-art-transfers: url("../img/kpi-transfers.webp");
+  --kpi-art-experiments: url("../img/kpi-experiments.webp");
+  --kpi-art-opacity: 0.5;
+  --kpi-art-fade: linear-gradient(to right, transparent 0%, #000 48%);
+
+  /* Text */
+  --color-text: #f1f3f5;            /* 15.7:1 on surface */
+  --color-text-secondary: #c1c9d2;  /* 10.4:1 */
+  --color-text-muted: #8e9aa8;      /*  6.1:1; 4.9:1 on surface-hover */
+
+  /* Identity */
+  --brand-wordmark-gradient: linear-gradient(174deg, #ff8500 0%, #ff5c00 48%, #a82200 49%, #ff4900 100%);
+  --color-brand-endorsement: #a89a8e;
+
+  /* Accent. Selection, links, focus and primary actions. Never status. */
+  --color-accent: #ff6005;           /* selected indicators, chart emphasis */
+  --color-accent-fg: #ff843d;        /* accent text and icons: 7.2:1 on surface */
+  --color-accent-soft: #2e1717;      /* tinted rows, current tab: accent-fg 6.9:1 */
+  --color-recent-fill: #241616;      /* peak of the recent-file fade, under accent-soft */
+  --color-recent-fill-strong: #2e1717; /* recent row while hovered */
+  --color-action: #b93808;           /* primary fill: white 5.8:1 */
+  --color-action-hover: #a32e06;     /* white 7.1:1 */
+  --color-on-action: #ffffff;
+  --color-focus: #ff8a3d;
+  --color-accent-strong: var(--color-accent-fg);
+  --color-on-accent: var(--color-on-action);
+
+  /* Active navigation row: an ember gradient, a warm ring and a bright edge.
+     accent-fg is at least 6.0:1 on every stop. */
+  --nav-active-start: #481b14;
+  --nav-active-mid: #2c1717;
+  --nav-active-end: #391b16;
+  --nav-active-border: #69301d;
+  --nav-active-edge: #ff6005;
+
+  /* Status: reserved for health and feedback, always beside a text label.
+     -soft is a 12% tint on surface, -edge a 35% tint for borders. */
+  --color-ok: #4ade80;
+  --color-ok-soft: #1a312c;
+  --color-ok-edge: #265e42;
+  --color-warn: #facc15;
+  --color-warn-soft: #2f2e1f;
+  --color-warn-edge: #64581c;
+  --color-warn-border: var(--color-warn);
+  --color-error: #f87171;
+  --color-error-soft: #2e242a;
+  --color-error-edge: #63383c;
+  --color-info: #60a5fa;
+  --color-info-soft: #1c2a3a;
+  --color-info-edge: #2e4a6c;
+  --color-idle: #9ca3af;
+  --color-idle-soft: #232a31;
+  --color-idle-edge: #434952;
+
+  /* Chart. The short series palette. Home and the disk gauge use the first
+     color. chartTheme.color() starts at series 1, then walks hue by the
+     golden angle so a long device list does not wrap this short list.
+     Each token is at least 5.7:1 on surface. Status colors stay off this list. */
+  --chart-series-1: #ff6005;
+  --chart-series-2: #5ec2b7;
+  --chart-series-3: #a78bfa;
+  --chart-series-4: #67e8f9;
+  --chart-series-5: #f0abfc;
+  --chart-series-6: #fdba74;
+  --chart-grid: #232b34;
+  --chart-axis: var(--color-border);
+  --chart-text: var(--color-text-muted);
+  --chart-hover-bg: var(--color-surface-raised);
+
+  /* Shadows: TailAdmin's scale, deepened so it reads on dark surfaces. */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.24);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.3), 0 1px 2px 0 rgb(0 0 0 / 0.2);
+  --shadow-md: 0 4px 8px -2px rgb(0 0 0 / 0.36), 0 2px 4px -2px rgb(0 0 0 / 0.24);
+  --shadow-lg: 0 12px 16px -4px rgb(0 0 0 / 0.42), 0 4px 6px -2px rgb(0 0 0 / 0.24);
+  --shadow-focus: 0 0 0 3px rgb(255 138 61 / 0.22);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: var(--space-4);
+    --text-stat: 1.625rem;
+  }
+}

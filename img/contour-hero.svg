@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" fill="none" aria-hidden="true" style="color:var(--color-accent,#159be5)">
+  <defs>
+    <linearGradient id="hero-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="0.12" stop-color="currentColor" stop-opacity="0.25"/><stop offset="0.38" stop-color="currentColor" stop-opacity="0.65"/><stop offset="0.65" stop-color="currentColor" stop-opacity="0.65"/><stop offset="0.83" stop-color="currentColor" stop-opacity="0.95"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
+  </defs>
+  <g stroke="url(#hero-fade)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -40 161 C 70 85 125 68 228 120 S 372 171 480 112 S 646 56 744 81 S 894 141 1000 31 S 1135 -39 1240 53" stroke-width="1.0" opacity="0.18"/>
+    <path d="M -40 180 C 70 102 125 89 228 139 S 372 191 480 129 S 646 74 744 102 S 894 158 1000 51 S 1135 -17 1240 75" stroke-width="1.0" opacity="0.3"/>
+    <path d="M -40 199 C 70 119 125 110 228 158 S 372 211 480 146 S 646 92 744 123 S 894 175 1000 71 S 1135 5 1240 97" stroke-width="1.0" opacity="0.44"/>
+    <path d="M -40 218 C 70 136 125 131 228 177 S 372 231 480 163 S 646 110 744 144 S 894 192 1000 91 S 1135 27 1240 119" stroke-width="1.8" opacity="1"/>
+    <path d="M -40 237 C 70 153 125 152 228 196 S 372 251 480 180 S 646 128 744 165 S 894 209 1000 111 S 1135 49 1240 141" stroke-width="1.0" opacity="0.16"/>
+    <path d="M -40 256 C 70 170 125 173 228 215 S 372 271 480 197 S 646 146 744 186 S 894 226 1000 131 S 1135 71 1240 163" stroke-width="1.0" opacity="0.11"/>
+    <path d="M -40 275 C 70 187 125 194 228 234 S 372 291 480 214 S 646 164 744 207 S 894 243 1000 151 S 1135 93 1240 185" stroke-width="1.0" opacity="0.075"/>
+  </g>
+</svg>

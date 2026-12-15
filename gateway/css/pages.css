@@ -1,0 +1,1365 @@
+/* Page layout only. Anything reusable belongs in components.css. */
+
+/* ---------------------------------------------------------------------- Home */
+
+/* Everything Home refreshes sits in one wrapper; it keeps the page rhythm. */
+.home-live {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+/* .home-grid__stats is a .kpi-grid (components.css): three KPI cards in a
+   row when there is room, one per line otherwise. */
+
+/* ----------------------------------------------------------------- View Data */
+
+.viewer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* --------------------------------------------------------------- Experiments */
+
+/* Experimenters, then the window, the state chip and the plot type, under
+   an experiment's title. Every piece is centred on one line height, so the
+   person icons, the arrow, the state chip, the chart mark and the text
+   share a middle. */
+.experiment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: 1.25rem;
+}
+
+.experiment-meta__window {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-1);
+}
+
+/* Chart mark on the plot type name, so a name like "Running wheel" reads as the plot. */
+.experiment-meta__plot-type {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.experiment-meta__plot-type .icon {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.experiment-notes {
+  max-width: 48rem;
+  margin-top: var(--space-3);
+  color: var(--color-ink-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-shortcuts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 0 var(--space-2);
+}
+
+.experimenter-index {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.experimenter-index a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: inherit;
+  text-decoration: none;
+}
+
+.sidebar-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar-list a,
+.sidebar-prefs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.sidebar-list a:hover,
+.sidebar-prefs:hover {
+  background: var(--color-surface-sunken);
+}
+
+.sidebar-list .icon,
+.sidebar-prefs .icon,
+.experimenter-name .icon,
+.experimenter-card__name .icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+/* LAN access in the sidebar foot: View only, Sign in, Sign out. */
+.sidebar-access form {
+  margin: 0;
+}
+
+.sidebar-access__note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.sidebar-access__note .icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+/* A LAN browser without manage rights: write controls are hidden. The
+   server guard refuses the write either way. */
+[data-read-only] [data-manage] {
+  display: none !important;
+}
+
+.sidebar-list__count {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.sidebar-prefs {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  width: 100%;
+}
+
+.experimenter-names,
+.experimenter-name,
+.experimenter-chips,
+.experimenter-chip,
+.experimenter-card__name,
+.experimenter-card__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.experimenter-chips,
+.experimenter-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Inline, so a stacked list row keeps its "Experimenter" label on the same
+   line as the names. */
+.experimenter-names {
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+
+.experimenter-chip {
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-1) 0 var(--space-3);
+  border: var(--border);
+  border-radius: 999px;
+}
+
+.experimenter-chip .btn--icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  min-height: 0;
+}
+
+.experimenter-suggest__list {
+  margin: var(--space-1) 0 0;
+  padding: var(--space-1);
+  list-style: none;
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-md);
+}
+
+.experimenter-suggest__list button {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.experimenter-suggest__list button:hover,
+.experimenter-suggest__list button[aria-selected="true"] {
+  background: var(--color-surface-hover);
+}
+
+.experimenter-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: var(--space-4);
+}
+
+.experimenter-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  color: inherit;
+  text-decoration: none;
+}
+
+.experimenter-card:hover {
+  background: var(--color-surface-hover);
+}
+
+.experimenter-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.experimenter-card__name {
+  font-weight: var(--weight-medium);
+}
+
+.experimenter-card__facts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.experimenter-card__facts > div {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.experimenter-card__facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.experimenter-card__facts dd {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.experimenter-card__note {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Beaker on the experiment name, chart on the plot type. */
+.experiments-list .table__name,
+.plot-types-list .table__name,
+.plot-type-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.experiments-list .table__name .icon,
+.plot-types-list .table__name .icon,
+.plot-type-name .icon {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+/* The experiments list has eight columns, so it switches to the stacked
+   rows of .table--stack by its own width rather than the phone breakpoint:
+   with the sidebar open, a laptop screen is already too narrow for it. */
+.experiments-list,
+.plot-types-list {
+  container-type: inline-size;
+}
+
+.experiments-list .table th,
+.experiments-list .table td,
+.plot-types-list .table th,
+.plot-types-list .table td {
+  padding-inline: var(--space-3);
+}
+
+.experiments-list .table :is(th, td):first-child,
+.plot-types-list .table :is(th, td):first-child {
+  padding-left: var(--space-5);
+}
+
+.experiments-list .table :is(th, td):last-child,
+.plot-types-list .table :is(th, td):last-child {
+  padding-right: var(--space-5);
+}
+
+.experiments-list .table .col-main,
+.plot-types-list .table .col-main {
+  min-width: 12rem;
+}
+
+@container (max-width: 60rem) {
+  .experiments-list .table,
+  .experiments-list .table tbody,
+  .plot-types-list .table,
+  .plot-types-list .table tbody {
+    display: block;
+  }
+
+  .experiments-list .table thead,
+  .plot-types-list .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* Name and actions on the first line, the facts wrapped under them. The
+     fill moves from the cells to the row, and stays the same on hover. */
+  .experiments-list .table tbody tr,
+  .plot-types-list .table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-sm);
+  }
+
+  .experiments-list .table tbody tr,
+  .experiments-list .table tbody tr:hover,
+  .plot-types-list .table tbody tr,
+  .plot-types-list .table tbody tr:hover {
+    background: var(--color-surface-sunken);
+  }
+
+  .experiments-list .table tbody tr + tr,
+  .plot-types-list .table tbody tr + tr {
+    margin-top: var(--space-1);
+  }
+
+  .experiments-list .table tbody tr:not(.table__group) > *,
+  .experiments-list .table tbody tr:not(.table__group) > :first-child,
+  .experiments-list .table tbody tr:not(.table__group) > :last-child,
+  .plot-types-list .table tbody tr:not(.table__group) > *,
+  .plot-types-list .table tbody tr:not(.table__group) > :first-child,
+  .plot-types-list .table tbody tr:not(.table__group) > :last-child {
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .experiments-list .table tbody tr::after,
+  .plot-types-list .table tbody tr::after {
+    content: "";
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .experiments-list .table tbody tr > :is(th, td),
+  .experiments-list .table tbody tr > :is(th, td):first-child,
+  .experiments-list .table tbody tr > :is(th, td):last-child,
+  .plot-types-list .table tbody tr > :is(th, td),
+  .plot-types-list .table tbody tr > :is(th, td):first-child,
+  .plot-types-list .table tbody tr > :is(th, td):last-child {
+    min-width: 0;
+    padding: 0;
+  }
+
+  .experiments-list .table tbody tr > .col-main,
+  .plot-types-list .table tbody tr > .col-main {
+    flex: 1 1 12rem;
+    order: -3;
+    min-width: 0;
+  }
+
+  .experiments-list .table tbody tr > .actions,
+  .plot-types-list .table tbody tr > .actions {
+    order: -2;
+    margin-left: auto;
+  }
+
+  .experiments-list .table__label,
+  .plot-types-list .table__label {
+    display: inline;
+    margin-right: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+  }
+}
+
+/* Phones: the actions move to the end of the row. */
+@container (max-width: 40rem) {
+  .experiments-list .table tbody tr,
+  .plot-types-list .table tbody tr {
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .experiments-list .table tbody tr::after,
+  .plot-types-list .table tbody tr::after {
+    content: none;
+  }
+
+  .experiments-list .table tbody tr > .col-main,
+  .plot-types-list .table tbody tr > .col-main {
+    flex: 1 0 100%;
+  }
+
+  .experiments-list .table tbody tr > .actions,
+  .plot-types-list .table tbody tr > .actions {
+    order: 0;
+    margin-top: var(--space-1);
+  }
+}
+
+/* Plot types card: the same flush list as Experiments, then the editor dialog. */
+.plot-types__intro,
+#plot-types .banner,
+#plot-types .form-status {
+  margin: 0;
+  padding: var(--space-4) var(--space-5) 0;
+}
+
+#plot-types .form-status {
+  padding-bottom: var(--space-4);
+}
+
+#plot-types .form-status:empty {
+  display: none;
+}
+
+#plot-types .empty {
+  padding: var(--space-5);
+}
+.plot-types__row.is-current {
+  background: var(--color-surface-sunken);
+}
+
+.plot-types__row .tag {
+  margin-left: var(--space-2);
+}
+
+/* Data puts chips after a device name, so they carry a left margin. In this
+   cell the chips are the whole value. */
+.plot-types-list .chips {
+  margin-left: 0;
+}
+
+.plot-types__new {
+  display: grid;
+  gap: 0.375rem;
+  max-width: 32rem;
+}
+
+.plot-types__new .input {
+  flex: 1 1 12rem;
+  width: auto;
+  min-width: 0;
+}
+
+.plot-types__delete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-left: auto;
+}
+
+.plot-columns .plot-columns__type .input {
+  width: 8.75rem;
+  min-width: 8.75rem;
+  flex: none;
+}
+
+.plot-columns__type-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.plot-columns__clock {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: var(--control-height);
+  color: var(--color-text-muted);
+}
+
+.plot-columns__clock .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.plot-columns__clock[hidden] {
+  display: inline-flex;
+  visibility: hidden;
+}
+
+/* Key, data type, clock mark, and remove button share one center line. */
+.plot-columns tbody tr[data-column-row] > * {
+  vertical-align: middle;
+}
+
+.plot-columns tbody tr[data-column-row] .btn--icon {
+  margin-top: 0;
+}
+
+.plot-columns__axis-note td {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 640px) {
+  .plot-columns .plot-columns__type .input {
+    width: 8.75rem;
+  }
+
+  .plot-columns tbody tr.plot-columns__axis-note {
+    padding-block: var(--space-1);
+  }
+
+  .plot-columns__axis > .col-main {
+    flex-basis: 100%;
+  }
+
+  .plot-columns tbody tr[data-column-row] {
+    align-items: center;
+  }
+}
+
+/* Plot type editor: the columns, then the plot layout. The layout is a
+   two-column grid of plot cards beside the selected plot's settings. */
+.plot-editor__title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+[data-plot-layout] {
+  padding-top: var(--space-5);
+  border-top: var(--border);
+}
+
+.plot-builder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+@media (min-width: 860px) {
+  .plot-builder {
+    grid-template-columns: minmax(0, 1fr) minmax(27rem, max-content);
+  }
+}
+
+.plot-builder__canvas {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.plot-builder__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.plot-builder__grid:empty {
+  display: none;
+}
+
+.plot-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+}
+
+.plot-card--full {
+  grid-column: 1 / -1;
+}
+
+.plot-card:hover {
+  border-color: var(--color-border-strong);
+}
+
+.plot-card.is-selected {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+/* While a card is dragged (SortableJS): .is-dragged is the copy under the
+   pointer, .is-placeholder the slot where it will land. */
+.plot-card.is-placeholder {
+  border: 1px dashed var(--color-accent);
+  box-shadow: none;
+  background: var(--color-accent-soft);
+}
+
+.plot-card.is-placeholder > * {
+  visibility: hidden;
+}
+
+.plot-card.is-dragged {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-lg);
+  cursor: grabbing;
+  /* SortableJS sets 0.8 inline; text under the copy would show through. */
+  opacity: 0.96 !important;
+}
+
+.plot-card,
+.plot-card__grip {
+  cursor: grab;
+}
+
+.plot-card__grip {
+  flex: none;
+  color: var(--color-text-muted);
+  touch-action: none;
+}
+
+.plot-card__select {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 0.125rem;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.plot-card__select:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.plot-card__title {
+  overflow: hidden;
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plot-card__columns {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plot-card__columns.is-empty {
+  color: var(--color-warn);
+  font-family: inherit;
+}
+
+.plot-card__width {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.plot-config {
+  padding: var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.plot-config .field {
+  max-width: none;
+}
+
+.plot-config__choices {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.plot-config__choices .field {
+  flex: none;
+  width: auto;
+}
+
+.plot-config__choices .segmented__label {
+  padding-inline: var(--space-2);
+}
+
+.plot-config__choices [hidden] {
+  display: none;
+}
+
+.plot-series-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.plot-series-list:empty {
+  display: none;
+}
+
+/* One grid for the captions and every series row, so Type and Axis stay
+   centred over their controls even though the captions are narrower. */
+.plot-series-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content max-content;
+  align-items: center;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+}
+
+.plot-series-block > .plot-series--head,
+.plot-series-list,
+.plot-series-list > .plot-series {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+}
+
+.plot-series-list:empty {
+  display: none;
+}
+
+.plot-series-block--hist {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.plot-series-block--hist .plot-series__options,
+.plot-series-block--hist .plot-series__caption {
+  display: none;
+}
+
+.plot-series-list {
+  row-gap: var(--space-2);
+}
+
+.plot-series,
+.plot-series--head {
+  align-items: center;
+}
+
+.plot-series--head > .field__label {
+  align-self: end;
+}
+
+.plot-series__caption {
+  justify-self: center;
+  align-self: end;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.plot-series__caption[hidden] {
+  display: none;
+}
+
+.plot-config__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.plot-config__axis {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 0 0 auto;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.plot-config__axis .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.plot-series__pick {
+  align-items: center;
+  min-width: 0;
+}
+
+.plot-series__pick .mono {
+  overflow-wrap: anywhere;
+}
+
+/* The Type and Axis controls are grid items of the row, so each sits in
+   its own column under its caption. */
+.plot-series__options {
+  display: contents;
+}
+
+@media (max-width: 640px) {
+  .plot-builder__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ------------------------------------------------------------------- Gateway */
+
+.gateway-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.gateway-grid__main,
+.gateway-grid__aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+@media (min-width: 1100px) {
+  .gateway-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);
+  }
+}
+
+/* Gateway Access card (partials/gateway_access.html): the level choice,
+   the who-can-do-what matrix with the reader's row marked, and the
+   password status in the head. Network can view and change is the risky
+   level, drawn in red; so is a network cell open to anyone for changes. */
+.access-pw {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.access-pw__status,
+.access-pw__set,
+.access-pw__none {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.access-pw__set {
+  color: var(--color-ok);
+}
+
+.access-pw__none {
+  color: var(--color-text-muted);
+}
+
+.access-pw .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.access-pw__rule {
+  width: 1px;
+  height: 1rem;
+  background: var(--color-border);
+}
+
+.access-pw__action {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-fg);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.access-pw__action:hover,
+.access-pw__action:focus-visible {
+  color: var(--color-accent-fg);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.access-levels {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.access-levels legend {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--space-1);
+}
+
+.access-levels legend + * {
+  clear: both;
+}
+
+.access-levels__danger input {
+  accent-color: var(--color-error);
+}
+
+.access-matrix-wrap {
+  max-width: 28rem;
+  border: var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.access-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--text-sm);
+}
+
+.access-matrix thead th:first-child {
+  width: 46%;
+}
+
+.access-matrix th,
+.access-matrix td {
+  padding: var(--space-2) var(--space-4);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.access-matrix thead th {
+  border-bottom: var(--border);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.access-matrix tbody tr + tr {
+  border-top: var(--border);
+}
+
+.access-matrix tbody th {
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.access-matrix tbody th .tag {
+  margin-left: var(--space-2);
+}
+
+.access-matrix__you {
+  background: var(--color-surface-hover);
+}
+
+.access-cell > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.access-cell .icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.access-cell:not([data-state="open"]) > [data-show="open"],
+.access-cell:not([data-state="password"]) > [data-show="password"],
+.access-cell:not([data-state="no"]) > [data-show="no"] {
+  display: none;
+}
+
+.access-cell[data-state="open"] {
+  color: var(--color-ok);
+}
+
+.access-cell[data-state="password"] {
+  color: var(--color-text);
+}
+
+.access-cell[data-state="no"] {
+  color: var(--color-text-muted);
+}
+
+.access-cell[data-cell="change"][data-state="open"] {
+  color: var(--color-error);
+  font-weight: var(--weight-medium);
+}
+
+.access-notes > * + * {
+  margin-top: var(--space-1);
+}
+
+.access-notes__danger {
+  color: var(--color-error);
+}
+
+.access-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-error);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.access-remove .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.access-remove:hover,
+.access-remove:focus-visible {
+  background: var(--color-error-soft);
+}
+
+.access-password-actions__cancel {
+  margin-left: auto;
+}
+
+/* ------------------------------------------------------- Network details */
+
+/* pages/gateway_network.html: a sheet IT can read, print and download. */
+.network-sheet > .page-head + .card,
+.network-sheet > .card + .card {
+  margin-top: var(--space-5);
+}
+
+.network-sheet__note {
+  margin: var(--space-3) 0 0;
+}
+
+.network-sheet__foot {
+  margin: var(--space-4) 0 0;
+}
+
+.network-sheet .facts__item dd {
+  overflow-wrap: anywhere;
+}
+
+/* Printed: the sheet alone, in plain black on white, whatever the screen theme. */
+@media print {
+  body:has(.network-sheet) .sidebar,
+  body:has(.network-sheet) .shell__bar,
+  body:has(.network-sheet) .shell__backdrop,
+  body:has(.network-sheet) .page-head__aside,
+  body:has(.network-sheet) .crumbs,
+  body:has(.network-sheet) dialog {
+    display: none !important;
+  }
+
+  body:has(.network-sheet),
+  body:has(.network-sheet) .shell,
+  body:has(.network-sheet) .shell__main {
+    display: block;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    color: #000;
+  }
+
+  /* The theme sets its own text colors on headings, values and cells. */
+  body:has(.network-sheet) .network-sheet,
+  body:has(.network-sheet) .network-sheet * {
+    color: #000 !important;
+  }
+
+  body:has(.network-sheet) .card,
+  body:has(.network-sheet) .card__head,
+  body:has(.network-sheet) .table th,
+  body:has(.network-sheet) .table td {
+    border-color: #999;
+    background: #fff;
+    box-shadow: none;
+  }
+
+  body:has(.network-sheet) .card {
+    break-inside: avoid;
+  }
+
+  body:has(.network-sheet) .muted,
+  body:has(.network-sheet) .facts dt,
+  body:has(.network-sheet) .table thead th {
+    color: #333 !important;
+  }
+
+  body:has(.network-sheet) a {
+    color: #000;
+    text-decoration: none;
+  }
+}
+
+/* --------------------------------------------------------------- Error pages */
+
+/* templates/errors/error.html: lockup and message on the canvas, the ribbon
+   landscape filling the rest of the screen below, its top edge faded into
+   the canvas so text never sits on the artwork. */
+.error-page {
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+.error-page__main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-6) var(--gutter) 0;
+}
+
+.error-page__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 36rem;
+}
+
+.error-page__code {
+  color: var(--color-accent-fg);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-label);
+}
+
+.error-page__title {
+  color: var(--color-text);
+  font-size: var(--text-display);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.error-page__text {
+  color: var(--color-text-secondary);
+  font-size: var(--text-lg);
+}
+
+.error-page__path {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.error-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+/* templates/pages/login.html uses the error page frame. */
+.login__form {
+  width: 100%;
+  max-width: 24rem;
+  margin-top: var(--space-3);
+}
+
+.error-page__art {
+  position: relative;
+  flex: 1;
+  min-height: 15rem;
+  margin-top: calc(-1 * var(--space-6));
+}
+
+.error-page__art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 30%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 40%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 40%);
+}
+
+/* ---------------------------------------------------- Style guide (dev only) */
+
+.sg-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.sg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--space-5);
+}
+
+.sg-grid--2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+}
+
+.sg-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.sg-tile {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.sg-tile--sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 15.5rem;
+}
+
+.sg-caption {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.sg-appicon {
+  border: var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.sg-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--space-3);
+}
+
+.sg-swatch {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  column-gap: var(--space-3);
+  align-items: center;
+  font-size: var(--text-xs);
+}
+
+.sg-swatch__chip {
+  grid-row: span 3;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.sg-swatch__name {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+.sg-swatch__token,
+.sg-swatch__note {
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+code.sg-swatch__token {
+  padding: 0;
+  background: none;
+}
+
+.sg-icons {
+  gap: var(--space-2);
+}
+
+.sg-icon {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  width: 4.5rem;
+  padding: var(--space-2) 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-secondary);
+  font-size: var(--text-2xs);
+}
+
+.sg-icon .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--color-text);
+}
+
+/* A popover shown in place, for review. */
+.popover.sg-static {
+  position: static;
+  flex: 0 1 20rem;
+}

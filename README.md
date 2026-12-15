@@ -1,135 +1,77 @@
 # Outpost Hub
 
-Static remote viewer for a published Gateway dashboard. The default page asks for an Outpost Hub link. Google Drive, Dropbox, and GitHub reads stay anonymous. Outpost Hub does not call the Gateway and does not ask the viewer to sign in.
+A static page that shows one Outpost Gateway from the `dashboard.json` it publishes to Google Drive, Dropbox, or GitHub. A person opens the Hub link from the Gateway's Cloud page and sees the Gateway's status, its active experiments, their devices, recent files, and plots. Nobody signs in, and the Hub never contacts the Gateway.
 
-The Gateway publisher stays in [Hublink-Gateway-Outpost](https://github.com/Neurotech-Hub/Hublink-Gateway-Outpost). Cloud handoff for that app is `docs/cloud.md` in that repository.
+Live at [neurotech-hub.github.io/OutpostHub](https://neurotech-hub.github.io/OutpostHub/). The publisher is in [Hublink-Gateway-Outpost](https://github.com/Neurotech-Hub/Hublink-Gateway-Outpost), documented in its `docs/cloud.md`. The file format is in [`docs/dashboard-schema.md`](docs/dashboard-schema.md). Earlier trials are summarized in [`docs/history.md`](docs/history.md).
 
-## What it shows
+## Pages
 
-Opening this site stays local. The default page shows **Open a gateway** in front of a blurred, inert preview of the monitoring layout. That preview renders the bundled `fixtures/cloud/dashboard.json` and contacts no provider. An opened dashboard link replaces the preview with the same layout. The layout follows the schema 1 fixture and is provisional until the production `dashboard.json` contract is settled.
+- **Landing page** (no link): the Outpost Hub wordmark, a GitHub link, Open a gateway (paste a Hub link), View sample dashboard (`?sample`), and Your gateways (only once this browser has opened one): one card per gateway, newest first, keyed by `gateway.id`, with its active experiments, devices, and update time from the last read. The contour artwork is the inline `img/contour-*.svg` markup so it takes the Hub accent.
+- `#home`: Devices, Files, and Active experiments counts at publish time, the device connections table with battery meters, and recent files.
+- `#experiments`: active experiments with their experimenters, window, plot type, devices, and last data.
+- `#experiments/<id>`: the experiment's experimenters, plots, and devices.
+- `#experimenters/<name>`: that person's active experiments, as cards. The sidebar lists each person with how many active experiments they are on. The name is matched ignoring case.
 
-A sidebar holds **Home** and **Experiments**, with **Open another gateway** at its foot. At 48 rem and narrower the sidebar becomes a tab row under the brand. The view lives in the URL hash, so the dashboard query stays intact:
+The sidebar lists Home, Experiments, the active experiments, the experimenters, and a Gateway card with when the file was last updated, and the Gateway's health and disk use at that time. The footer shows the generation and Outpost version.
 
-- `#home`: gateway status, devices with a neutral battery meter, a short experiment list, the file list, and connection details.
-- `#experiments`: one card per experiment.
-- `#experiments/<id>`: the experiment's plot and its devices. Back returns to the list.
+The Hub reads the file again every 60 seconds and on Refresh, and redraws only when the generation or publish time changes. If a later read fails with a network error, 429, or 5xx, the last good read stays with a stale banner. A 401, 403, 404, HTML response, or a file that is not schema 2 shows Dashboard unavailable.
 
-The experiment plot is drawn with Plotly, loaded from `cdn.plot.ly` the first time an experiment opens. Hub expects the viewer's browser to have internet access. If Plotly cannot load, the plot area says so. Schema 1 publishes one value per device, so each device is one trace. Plot layout, column names, and units arrive with the next publication format.
+Plots use the experiment's plot type: one panel per time plot, a mean line over a min to max band for each device, a dashed line for the second column on a panel, and a right axis where the plot type asks for one. Click a device in the key to hide it, double-click to show only that device. Times are shown in the viewer's own time zone. Histogram plots are not published. Time plots with a bin setting are drawn as lines over the published series.
 
-Hub keeps its own copy of the Gateway design tokens in [`css/tokens.css`](css/tokens.css). It does not import Gateway CSS.
+## Links
 
-The older sample files remain in the repository:
+| Provider | Query | Read from |
+| --- | --- | --- |
+| Google Drive | `?provider=drive&id=<file id>[&resourcekey=<key>]` | `www.googleapis.com/drive/v3/files/<id>?alt=media&key=<driveApiKey>` |
+| Dropbox | `?provider=dropbox&link=<shared link>` | `dl.dropboxusercontent.com`, keeping `rlkey` |
+| GitHub | `?provider=github&owner=&repo=&branch=&path=Outpost/<folder>/dashboard.json` | `raw.githubusercontent.com` |
 
-```
-fixtures/sample/
-  manifest.json
-  snapshots/sample-1/status.json
-  snapshots/sample-1/experiments.json
-  snapshots/sample-1/file-index.json
-```
+Requests omit credentials and bypass the browser cache. Links that do not match these shapes are refused before any request.
 
-That copy is test data. It is not a Drive read.
+`config.js` holds `driveApiKey`, a **public** browser key. That is the right place for it on a static GitHub Pages site: restrict the key to the Drive API and the Hub's origins (`https://neurotech-hub.github.io`, `http://127.0.0.1:4173`, `http://localhost:4173`). A Drive file is readable only while it is shared Anyone with the link. Do **not** put Gateway OAuth client ids or secrets (`OUTPOST_DRIVE_CLIENT_SECRET`, and so on) in Hub or in GitHub Actions env for Pages; the Gateway's `build.sh` writes those into the Gateway image. Dropbox and GitHub Hub links need no Hub-side key. A GitHub link reads the lab's own public repository, the one chosen on the Gateway's `/cloud` page.
 
-Connect Google Drive starts browser sign-in. After a folder or the published JSON files are selected, the viewer reads:
+## Styles
 
-- generation, publish time, gateway name, collection, drive, last file
-- experiments
-- file-index paths and byte counts
+The Gateway owns the design system. [`scripts/sync-styles.sh`](scripts/sync-styles.sh) copies its tokens, base, components, and pages CSS, `chart_theme.js`, `shell.js`, Plotly, fonts, and decorative images from `../Hublink-Gateway-Outpost/outpost/web/static` into [`gateway/`](gateway/), and records the Gateway commit in `gateway/SOURCE`. Do not edit files under `gateway/`. Change the Gateway, then run the script again. Favicons live in [`img/`](img/) as Hub artwork (`favicon.svg`, `favicon.ico`, sized PNGs, and `apple-touch-icon.png`). They are not synced from the Gateway.
 
-The sample index names `BEAM001/reading.csv` and `BEAM002/reading.csv`. Those CSV bytes were not uploaded, so this viewer lists them and does not plot them.
+The Hub's markup follows the Gateway's `ui.html` macros (card, facts, banner, status, meter, table, KPI grid, plot key). [`css/hub.css`](css/hub.css) holds Hub-only layout (landing page, local preview bar) and a Hub accent: the Gateway orange rotated by `--hub-hue` (198). Plot series and status colors stay on the Gateway tokens so a Hub plot matches a Gateway snapshot.
+
+Everything loads from this site. There is no CDN or third-party script. Plotly loads the first time an experiment page opens.
+
+## Code
+
+| File | Role |
+| --- | --- |
+| `js/references.js` | Parse and validate a Hub link |
+| `js/source.js` | Fetch a provider file and track loading, current, stale, and unavailable |
+| `js/publication.js` | Read schema 2 into the view model |
+| `js/view.js` | Render Home, Experiments, and an experiment |
+| `js/plots.js` | Plotly traces and layout |
+| `js/ui.js` | DOM versions of the Gateway macros |
+| `js/open.js` | Landing page form and remembered gateway cards (`localStorage` key `outpost-hub.remembered`, up to 12) |
+| `js/preview.js` | Local preview bar |
+| `js/app.js` | Start-up |
 
 ## Local preview
-
-GIS origins require an HTTP origin. From this directory:
 
 ```bash
 python3 -m http.server 4173
 ```
 
-Open `http://127.0.0.1:4173/` or `http://localhost:4173/`. The page should ask for an Outpost Hub link and make no provider request until that link is opened.
+Open `http://127.0.0.1:4173/`. On `localhost` and `127.0.0.1` a dashed Local preview bar offers Landing, Sample, Stale, Unavailable, and Clear remembered, using [`fixtures/dashboard.json`](fixtures/dashboard.json). No provider is contacted. The bar does not appear on any other host.
 
-On `localhost` or `127.0.0.1`, a dashed **Local preview** bar appears on the default page. It switches between sample states without contacting a provider: Show sample (dialog over the preview), Open sample, Stale, Missing, and Clear remembered. The bar does not appear on any other host, including GitHub Pages.
+To view a Gateway's file locally, open its Hub link with the host replaced by `http://127.0.0.1:4173/`.
 
-The viewer web client id, Picker API key, and Cloud project number are in [`config.js`](config.js). The downloaded client secret is not stored in this repository. After sign-in, an account that can list the published folder can open it by id.
+## Tests
 
-Use Chrome for Google sign-in. Cursor’s browser can block the Google popup. Outpost Hub then continues sign-in in the same tab. That return needs the page URL registered as an authorized redirect URI.
-
-## Google Cloud setup
-
-Use a viewer web client. Do not reuse Gateway credentials, and do not copy `credentials.json` into this repository.
-
-1. Create or open a Google Cloud project and enable the Drive API and the Google Picker API.
-2. Configure the OAuth consent screen. Add test users while the app is in Testing.
-3. Create an OAuth client of type **Web application**.
-4. Add authorized JavaScript origins. The current viewer client already lists `http://localhost:8080` and `https://neurotech-hub.github.io`. Local preview also needs:
-   - `http://127.0.0.1:4173`
-   - `http://localhost:4173`
-5. Add authorized redirect URIs for same-tab sign-in:
-   - `http://127.0.0.1:4173/`
-   - `http://localhost:4173/`
-   - the later GitHub Pages URL, including the trailing path
-6. Create an API key restricted to the Picker API and those HTTP referrers. The local viewer already has that key in [`config.js`](config.js).
-7. Put the public client id, optional Picker API key, and Cloud project number in [`config.js`](config.js), or paste them on the local page:
-
-```js
-window.OutpostHubConfig = {
-  driveClientId: "YOUR_WEB_CLIENT_ID.apps.googleusercontent.com",
-  pickerApiKey: "YOUR_PICKER_API_KEY",
-  pickerAppId: "YOUR_CLOUD_PROJECT_NUMBER",
-};
+```bash
+node --test tests/
 ```
 
-The client id, API key, and project number are public identifiers. Restrict the API key by referrer. Never commit a client secret, refresh token, or access token.
+The tests read only this repository. They cover the schema 2 reader, links, the provider reader, remembered gateways, plot traces, and the page's assets.
 
-The requested scope is `https://www.googleapis.com/auth/drive.file`. The access token stays in memory for the page session.
+[`scripts/make-fixture.sh`](scripts/make-fixture.sh) rebuilds `fixtures/dashboard.json` from the Gateway's dev media with the Gateway's own snapshot code. Run it after the schema changes.
 
-## Drive read path
+## Deploy
 
-1. Connect Google Drive.
-2. Select the **Outpost sample** folder, or open folder id `1zsNmgVlfwlsbzMEPLJgpjs35-Ddr0-I5`.
-3. The viewer lists `manifest.json` and follows the snapshot paths.
-
-The first signed-in account read the published sample after Connect, Open folder, and Refresh. An external tester account opened the same folder and Drive returned no children under `drive.file`. That tester then selected the published JSON files with Picker. Picker multi-select stays inside one folder, so the snapshot JSON files and `manifest.json` from **Outpost sample** were chosen in two passes. The viewer then read the selected Drive files. Results are in [`docs/drive-results.md`](docs/drive-results.md). Do not widen the scope without a product decision.
-
-A separate synthetic check for a simpler grant is at [`investigate.html`](investigate.html). The recorded findings are in [`docs/authorization-investigation.md`](docs/authorization-investigation.md). The production publisher is unchanged.
-
-## Handoff
-
-This repository is local only. `main` has no commits and no remote. GitHub Pages is not published.
-
-Current viewer behavior:
-
-- The first signed-in account can read the published sample by folder id.
-- An invited tester could not list that folder under `drive.file`. The working fallback was two Picker passes: the three snapshot JSON files, then `manifest.json`.
-- The synthetic investigation showed that a shared Hub-created file can be read by id after Connect, including after an in-place update, a new access token, and a later browser session.
-
-Do not edit `Hublink-Gateway-Outpost` or `Hublink-Outpost-Setup` from this work. Do not widen the Drive scope. Do not change the production publisher until a single persistent dashboard file is chosen.
-
-Next decisions:
-
-1. Whether the publisher should write one persistent `dashboard.json` and a Hub URL that names its file id.
-2. First commit, GitHub remote, and Pages publish.
-3. Repeat the tester grant on the Pages origin.
-
-The development Gateway destination folder id is recorded on that Gateway as a non-secret Drive id. This viewer bookmarks a selected folder id in `localStorage`. Possession of a folder id is not authorization.
-
-## GitHub Pages
-
-This repository is a static site. After it exists on GitHub under Neurotech-Hub:
-
-1. Push `main`.
-2. In the repository settings, set Pages to GitHub Actions.
-3. The workflow in [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes the repository root.
-4. Register the Pages origin on the web OAuth client and API key.
-
-A project Pages URL such as `https://neurotech-hub.github.io/Outpost-Hub/` uses relative asset paths.
-
-GitHub CLI is not required to develop the site locally. Create the remote only when GitHub access is available.
-
-## Boundaries
-
-- No Gateway login, local Outpost pages, or inbound connection to a Pi.
-- Plotly is the one external script, loaded only for experiment plots. Fonts, styles, and every other script stay in this repository.
-- No Cloudflare Worker and no hosted token exchange.
-- No Dropbox or Box adapter yet.
-- Collection, Data, Experiments, and the local UI remain the source of truth on the Gateway.
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes the repository root to GitHub Pages on every push to `main`. The Gateway's Hub links point at `https://neurotech-hub.github.io/OutpostHub/`.
