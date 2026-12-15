@@ -74,64 +74,8 @@
     node.hidden = false;
   }
 
-  function renderList(node, rows, format) {
-    if (!node) {
-      return;
-    }
-    node.textContent = "";
-    if (!rows.length) {
-      var empty = document.createElement("li");
-      empty.textContent = "None";
-      node.appendChild(empty);
-      return;
-    }
-    for (var i = 0; i < rows.length; i += 1) {
-      var item = document.createElement("li");
-      item.textContent = format(rows[i]);
-      node.appendChild(item);
-    }
-  }
-
   function renderPublication(publication, sourceLabel) {
-    if (!publication || !publication.available) {
-      if (els.publication) {
-        els.publication.hidden = true;
-      }
-      if (els.missing) {
-        els.missing.hidden = false;
-        els.missing.textContent = (publication && publication.error) || "The publication is unavailable.";
-      }
-      if (els.source) {
-        els.source.textContent = sourceLabel || "Anonymous publication.";
-      }
-      return;
-    }
-    els.publication.hidden = false;
-    els.missing.hidden = true;
-    els.source.textContent = sourceLabel;
-    els.generation.textContent = publication.generation || "—";
-    els.published.textContent = publication.published_at || "—";
-    els.gateway.textContent = publication.gateway_name || "—";
-    els.collection.textContent = publication.collection || "—";
-    els.drive.textContent = publication.drive || "—";
-    els.lastFile.textContent = publication.last_file || "—";
-    renderList(els.experiments, publication.experiments || [], function (row) {
-      return row.name + " · " + row.status + " · " + row.devices;
-    });
-    renderList(els.files, publication.files || [], function (row) {
-      var bytes = row.bytes == null || row.bytes === "" ? "" : " · " + row.bytes + " bytes";
-      return row.path + bytes;
-    });
-    if (els.extra) {
-      els.extra.hidden = false;
-    }
-    renderList(els.batteries, publication.batteries || [], function (row) {
-      var battery = row.battery == null || row.battery === "" ? "—" : row.battery + "%";
-      return row.id + " · battery " + battery;
-    });
-    renderList(els.series, publication.series || [], function (row) {
-      return row.experiment + " · " + row.device + " · " + row.points + " points · last " + row.last;
-    });
+    root.OutpostHubView.render(publication, sourceLabel || "Anonymous publication.");
   }
 
   function targetUrl() {

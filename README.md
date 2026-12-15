@@ -1,12 +1,24 @@
 # Outpost Hub
 
-Static remote viewer for a Gateway publication in Google Drive. Outpost Hub signs in with Google, opens the published sample, and renders status, experiments, and the file index. It does not call the Gateway.
+Static remote viewer for a published Gateway dashboard. The default page asks for an Outpost Hub link. Google Drive, Dropbox, and GitHub reads stay anonymous. Outpost Hub does not call the Gateway and does not ask the viewer to sign in.
 
 The Gateway publisher stays in [Hublink-Gateway-Outpost](https://github.com/Neurotech-Hub/Hublink-Gateway-Outpost). Cloud handoff for that app is `docs/cloud.md` in that repository.
 
 ## What it shows
 
-Opening this site stays local. The publication card shows a bundled copy of the sample:
+Opening this site stays local. The default page shows **Open a gateway** in front of a blurred, inert preview of the monitoring layout. That preview renders the bundled `fixtures/cloud/dashboard.json` and contacts no provider. An opened dashboard link replaces the preview with the same layout. The layout follows the schema 1 fixture and is provisional until the production `dashboard.json` contract is settled.
+
+A sidebar holds **Home** and **Experiments**, with **Open another gateway** at its foot. At 48 rem and narrower the sidebar becomes a tab row under the brand. The view lives in the URL hash, so the dashboard query stays intact:
+
+- `#home`: gateway status, devices with a neutral battery meter, a short experiment list, the file list, and connection details.
+- `#experiments`: one card per experiment.
+- `#experiments/<id>`: the experiment's plot and its devices. Back returns to the list.
+
+The experiment plot is drawn with Plotly, loaded from `cdn.plot.ly` the first time an experiment opens. Hub expects the viewer's browser to have internet access. If Plotly cannot load, the plot area says so. Schema 1 publishes one value per device, so each device is one trace. Plot layout, column names, and units arrive with the next publication format.
+
+Hub keeps its own copy of the Gateway design tokens in [`css/tokens.css`](css/tokens.css). It does not import Gateway CSS.
+
+The older sample files remain in the repository:
 
 ```
 fixtures/sample/
@@ -34,7 +46,9 @@ GIS origins require an HTTP origin. From this directory:
 python3 -m http.server 4173
 ```
 
-Open `http://127.0.0.1:4173/` or `http://localhost:4173/` in Chrome. The page should render the bundled sample with no Google request until Connect.
+Open `http://127.0.0.1:4173/` or `http://localhost:4173/`. The page should ask for an Outpost Hub link and make no provider request until that link is opened.
+
+On `localhost` or `127.0.0.1`, a dashed **Local preview** bar appears on the default page. It switches between sample states without contacting a provider: Show sample (dialog over the preview), Open sample, Stale, Missing, and Clear remembered. The bar does not appear on any other host, including GitHub Pages.
 
 The viewer web client id, Picker API key, and Cloud project number are in [`config.js`](config.js). The downloaded client secret is not stored in this repository. After sign-in, an account that can list the published folder can open it by id.
 
@@ -115,6 +129,7 @@ GitHub CLI is not required to develop the site locally. Create the remote only w
 ## Boundaries
 
 - No Gateway login, local Outpost pages, or inbound connection to a Pi.
+- Plotly is the one external script, loaded only for experiment plots. Fonts, styles, and every other script stay in this repository.
 - No Cloudflare Worker and no hosted token exchange.
 - No Dropbox or Box adapter yet.
 - Collection, Data, Experiments, and the local UI remain the source of truth on the Gateway.

@@ -10,101 +10,47 @@
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/tokens.css?v=20261214c">
-  <link rel="stylesheet" href="css/app.css?v=20261214c">
+  <link rel="stylesheet" href="css/tokens.css?v=20261214m">
+  <link rel="stylesheet" href="css/app.css?v=20261214m">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="shell">
-    <header class="topbar">
-      <a class="brand" href="./">
-        <picture>
-          <source srcset="img/mark.webp" type="image/webp">
-          <img class="brand__mark" src="img/mark.png" width="44" height="32" alt="">
-        </picture>
-        <span class="brand__text">
-          <span class="brand__name">Outpost Hub</span>
-          <span class="brand__by">by Hublink</span>
-        </span>
-      </a>
-      <p class="small muted">Remote viewer for a published Drive sample</p>
-    </header>
+  <div class="shell monitor" data-monitor>
+    <aside class="sidebar">
+      <div class="sidebar__head">
+        <a class="brand" href="./">
+          <picture>
+            <source srcset="img/mark.webp" type="image/webp">
+            <img class="brand__mark" src="img/mark.png" width="44" height="32" alt="">
+          </picture>
+          <span class="brand__text">
+            <span class="brand__name">Outpost Hub</span>
+            <span class="brand__by">by Hublink</span>
+          </span>
+        </a>
+      </div>
+      <nav class="nav" aria-label="Dashboard">
+        <a class="nav__link" href="#home" data-nav="home">Home</a>
+        <a class="nav__link" href="#experiments" data-nav="experiments">Experiments <span class="count" data-nav-experiment-count></span></a>
+      </nav>
+      <div class="sidebar__foot">
+        <p class="small muted">Remote viewer for a published dashboard</p>
+        <a class="btn" href="./">Open another gateway</a>
+      </div>
+    </aside>
 
-    <main class="page" id="main">
-      <header class="page-header">
-        <h1>Outpost Hub</h1>
-        <p>Connect Google Drive and read the publication a Gateway uploaded. This page does not call the Gateway.</p>
-      </header>
-
-      <section class="card" aria-labelledby="connection-title">
-        <h2 id="connection-title">Connection</h2>
-        <dl class="facts">
-          <dt>Status</dt>
-          <dd data-status><span class="status-dot" data-status-dot></span><span data-status-label>Off</span></dd>
-          <dt>Service</dt>
-          <dd>Google Drive</dd>
-          <dt>Scope</dt>
-          <dd class="mono" data-scope>drive.file</dd>
-          <dt>Destination</dt>
-          <dd data-destination>None</dd>
-          <dt data-anonymous-id-label hidden>Anonymous dashboard</dt>
-          <dd class="mono" data-anonymous-id hidden>None</dd>
-          <dt data-anonymous-url-label hidden>Anonymous Hub URL</dt>
-          <dd class="mono" data-anonymous-url hidden>—</dd>
-        </dl>
-        <div class="actions">
-          <button class="btn btn--primary" type="button" data-connect>Connect Google Drive</button>
-          <button class="btn" type="button" data-pick-folder hidden>Select Drive folder</button>
-          <button class="btn" type="button" data-pick-files hidden>Select published files</button>
-          <button class="btn" type="button" data-refresh hidden>Refresh publication</button>
-          <button class="btn" type="button" data-disconnect hidden>Disconnect</button>
-          <button class="btn" type="button" data-create-anonymous hidden>Create anonymous dashboard</button>
-          <button class="btn" type="button" data-update-anonymous hidden>Update anonymous dashboard in place</button>
-          <button class="btn" type="button" data-share-anonymous hidden>Share anonymous file with anyone</button>
-          <button class="btn" type="button" data-restrict-anonymous hidden>Restrict anonymous file</button>
-        </div>
-        <form class="setup-form" data-folder-form hidden>
-          <label>
-            Drive folder id
-            <input name="folderId" autocomplete="off" spellcheck="false" value="1zsNmgVlfwlsbzMEPLJgpjs35-Ddr0-I5">
-          </label>
-          <div class="actions">
-            <button class="btn" type="submit">Open folder</button>
-          </div>
-        </form>
-        <p class="small muted" data-connect-help>Opening this page does not contact Google. Connect starts sign-in. The access token stays in this browser session.</p>
-        <div class="banner" data-setup hidden>
-          <p>Connect needs a viewer <strong>Web application</strong> client. A Picker API key is optional if you open the published folder by id. The Gateway desktop client is a different OAuth client. Do not paste a client secret here.</p>
-          <p>Register this origin on the web client: <code data-setup-origin></code>. For same-tab sign-in, also add this redirect URI: <code data-setup-redirect></code>.</p>
-          <form class="setup-form" data-setup-form>
-            <label>
-              Viewer client id
-              <input name="driveClientId" autocomplete="off" spellcheck="false" placeholder="….apps.googleusercontent.com">
-            </label>
-            <label>
-              Picker API key
-              <input name="pickerApiKey" autocomplete="off" spellcheck="false">
-            </label>
-            <label>
-              Cloud project number
-              <input name="pickerAppId" autocomplete="off" spellcheck="false" placeholder="optional">
-            </label>
-            <label>
-              Drive API key
-              <input name="driveApiKey" autocomplete="off" spellcheck="false">
-            </label>
-            <div class="actions">
-              <button class="btn btn--primary" type="submit">Save viewer identifiers</button>
-            </div>
-          </form>
-        </div>
+    <div class="shell__main">
+      <main class="page" id="main">
         <div class="banner banner--error" data-drive-error hidden>
           <p data-drive-error-text></p>
         </div>
         <div class="banner banner--ok" data-drive-ok hidden>
           <p data-drive-ok-text></p>
         </div>
-        <form class="setup-form" data-drive-key-form hidden>
+        <div class="banner banner--warn" data-stale hidden>
+          <p data-stale-text></p>
+        </div>
+        <form class="setup-form card" data-drive-key-form hidden>
           <label>
             Drive API key
             <input name="driveApiKey" autocomplete="off" spellcheck="false">
@@ -113,62 +59,177 @@
             <button class="btn btn--primary" type="submit">Save Drive API key</button>
           </div>
         </form>
-      </section>
 
-      <section class="card" aria-labelledby="publication-title">
-        <h2 id="publication-title">Publication</h2>
-        <p class="small muted" data-source>Bundled sample. This is local test data, not a Drive copy.</p>
+        <section class="card empty-state" data-publication-missing hidden>
+          <p class="empty-state__title">Publication unavailable</p>
+          <p class="muted" data-publication-missing-text>The publication is missing or unreadable.</p>
+        </section>
+
         <div data-publication>
-          <dl class="facts">
-            <dt>Generation</dt>
-            <dd data-generation></dd>
-            <dt>Published</dt>
-            <dd data-published></dd>
-            <dt>Gateway</dt>
-            <dd data-gateway></dd>
-            <dt>Collection</dt>
-            <dd data-collection></dd>
-            <dt>Drive</dt>
-            <dd data-drive></dd>
-            <dt>Last file</dt>
-            <dd class="mono" data-last-file></dd>
-            <dt>Refresh</dt>
-            <dd data-refresh-status>—</dd>
-            <dt>Last refresh</dt>
-            <dd class="mono" data-last-refresh>—</dd>
-            <dt>Drive requests</dt>
-            <dd data-request-count>0</dd>
-          </dl>
-          <div class="banner banner--warn" data-stale hidden>
-            <p data-stale-text></p>
-          </div>
-          <p class="section-label">Experiments</p>
-          <ul class="plain-list" data-experiments></ul>
-          <p class="section-label">Files</p>
-          <ul class="plain-list" data-files></ul>
-          <div data-dashboard-extra hidden>
-            <p class="section-label">Batteries</p>
-            <ul class="plain-list" data-batteries></ul>
-            <p class="section-label">Series</p>
-            <ul class="plain-list" data-series></ul>
-          </div>
-          <p class="small muted">The file index names collected files. Those CSV bytes were not uploaded with this sample.</p>
-        </div>
-        <p data-publication-missing hidden>The publication is missing or unreadable.</p>
-      </section>
-    </main>
+          <section class="view" data-view="home" aria-labelledby="home-title">
+            <header class="monitor-head">
+              <div class="monitor-head__title">
+                <p class="small muted" data-source>No publication is loaded.</p>
+                <h1 id="home-title" data-gateway>Gateway</h1>
+                <p class="monitor-head__meta">
+                  <span data-status><span class="status-dot" data-status-dot></span><span data-status-label>Off</span></span>
+                  <span class="muted">Published <time data-published>—</time></span>
+                </p>
+              </div>
+              <div class="actions monitor-head__actions">
+                <button class="btn" type="button" data-refresh hidden>Refresh</button>
+              </div>
+            </header>
 
-    <footer class="site-foot">
-      <p>Hublink Outpost™ developed at the <a href="https://neurotechhub.wustl.edu">Neurotech Hub</a></p>
-    </footer>
+            <div class="monitor-grid">
+              <section class="card" aria-labelledby="status-title">
+                <h2 id="status-title">Gateway status</h2>
+                <dl class="facts">
+                  <dt>Collection</dt>
+                  <dd data-collection>—</dd>
+                  <dt>USB drive</dt>
+                  <dd data-drive>—</dd>
+                  <dt>Last file</dt>
+                  <dd class="mono" data-last-file>—</dd>
+                  <dt>Generation</dt>
+                  <dd class="mono" data-generation>—</dd>
+                </dl>
+              </section>
+
+              <section class="card" aria-labelledby="devices-title">
+                <h2 id="devices-title">Devices <span class="count" data-device-count>0</span></h2>
+                <ul class="row-list" data-devices></ul>
+              </section>
+
+              <section class="card" aria-labelledby="home-experiments-title">
+                <h2 id="home-experiments-title">Experiments <span class="count" data-experiment-count>0</span></h2>
+                <ul class="row-list" data-experiments></ul>
+                <p class="card-note"><a href="#experiments">All experiments</a></p>
+              </section>
+
+              <section class="card" aria-labelledby="files-title">
+                <h2 id="files-title">Files <span class="count" data-file-count>0</span></h2>
+                <ul class="row-list" data-files></ul>
+                <p class="small muted card-note">File contents stay on the Gateway. This list names the files it collected.</p>
+              </section>
+
+              <section class="card monitor-grid__wide" aria-labelledby="connection-title">
+                <h2 id="connection-title">Connection</h2>
+                <dl class="facts">
+                  <dt>Service</dt>
+                  <dd data-service>Published dashboard</dd>
+                  <dt>Destination</dt>
+                  <dd data-destination>None</dd>
+                  <dt>Scope</dt>
+                  <dd class="mono" data-scope>none</dd>
+                  <dt>Refresh</dt>
+                  <dd data-refresh-status>—</dd>
+                  <dt>Last refresh</dt>
+                  <dd class="mono" data-last-refresh>—</dd>
+                  <dt>Requests</dt>
+                  <dd class="num" data-request-count>0</dd>
+                </dl>
+                <p class="small muted card-note" data-connect-help>Opening a dashboard link reads the published file. It does not start sign-in.</p>
+              </section>
+            </div>
+          </section>
+
+          <section class="view" data-view="experiments" aria-labelledby="experiments-title" hidden>
+            <header class="monitor-head">
+              <div class="monitor-head__title">
+                <h1 id="experiments-title">Experiments</h1>
+                <p class="monitor-head__meta muted"><span data-experiments-gateway></span></p>
+              </div>
+            </header>
+            <div class="experiment-cards" data-experiment-cards></div>
+            <p class="muted" data-experiments-empty hidden>No experiments in this publication.</p>
+          </section>
+
+          <section class="view" data-view="experiment" aria-labelledby="experiment-title" hidden>
+            <p class="crumbs"><a href="#experiments">Experiments</a></p>
+            <header class="monitor-head">
+              <div class="monitor-head__title">
+                <h1 id="experiment-title" data-experiment-name>Experiment</h1>
+                <p class="monitor-head__meta">
+                  <span class="badge" data-experiment-status hidden></span>
+                  <span class="muted mono small" data-experiment-devices></span>
+                </p>
+              </div>
+            </header>
+
+            <section class="card" aria-labelledby="plots-title">
+              <h2 id="plots-title">Plots</h2>
+              <p class="small muted card-note card-note--lead">Schema 1 publishes one value per device, so each device is one trace. Plot layout and column names arrive with the next publication format.</p>
+              <div class="plot" data-experiment-plot role="img" aria-label="Experiment plot"></div>
+              <p class="small muted" data-plot-status hidden></p>
+            </section>
+
+            <section class="card" aria-labelledby="experiment-devices-title">
+              <h2 id="experiment-devices-title">Devices</h2>
+              <ul class="row-list" data-experiment-device-list></ul>
+            </section>
+          </section>
+
+          <section class="view" data-view="missing-experiment" hidden>
+            <p class="crumbs"><a href="#experiments">Experiments</a></p>
+            <section class="card empty-state">
+              <p class="empty-state__title">Experiment not found</p>
+              <p class="muted">This publication has no experiment with that address.</p>
+            </section>
+          </section>
+        </div>
+      </main>
+
+      <footer class="site-foot">
+        <p>Hublink Outpost™ developed at the <a href="https://neurotechhub.wustl.edu">Neurotech Hub</a></p>
+      </footer>
+    </div>
   </div>
 
-  <script src="config.js?v=20261214c"></script>
-  <script src="js/publication.js?v=20261214c"></script>
-  <script src="js/drive.js?v=20261214c"></script>
-  <script src="js/references.js?v=20261214c"></script>
-  <script src="js/anonymous.js?v=20261214c"></script>
-  <script src="js/public.js?v=20261214c"></script>
-  <script src="js/app.js?v=20261214c"></script>
+  <div class="open-overlay" data-open-page hidden>
+    <section class="card open-dialog" role="dialog" aria-modal="true" aria-labelledby="open-title" aria-describedby="open-text">
+      <h1 class="open-dialog__title" id="open-title">Open a gateway</h1>
+      <p class="open-dialog__text" id="open-text">Enter a dashboard link from your Outpost gateway to view experiments and monitor connected devices.</p>
+      <form class="setup-form" data-open-form>
+        <label>
+          Outpost Hub link
+          <input name="dashboardLink" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste your Outpost Hub link" required>
+        </label>
+        <div class="actions">
+          <button class="btn btn--primary" type="submit">Open dashboard</button>
+        </div>
+      </form>
+      <div class="banner banner--error" data-open-error hidden>
+        <p data-open-error-text></p>
+      </div>
+      <p class="small muted open-dialog__note">Google Drive, Dropbox, and GitHub. Your data stays in your storage. This page needs no account and does not call the Gateway.</p>
+
+      <div class="open-dialog__remembered">
+        <h2 id="remembered-title">Remembered gateways</h2>
+        <p class="small muted" data-remembered-empty>Opened dashboard links stay in this browser. Nothing is stored on a server.</p>
+        <ul class="remembered" data-remembered aria-labelledby="remembered-title"></ul>
+      </div>
+    </section>
+  </div>
+
+  <div class="preview-bar" data-preview-bar role="toolbar" aria-label="Local preview" hidden>
+    <span class="preview-bar__label small">Local preview</span>
+    <button class="btn btn--sm" type="button" data-preview-action="sample">Show sample</button>
+    <button class="btn btn--sm" type="button" data-preview-action="open">Open sample</button>
+    <button class="btn btn--sm" type="button" data-preview-action="stale">Stale</button>
+    <button class="btn btn--sm" type="button" data-preview-action="missing">Missing</button>
+    <button class="btn btn--sm" type="button" data-preview-action="clear">Clear remembered</button>
+  </div>
+
+  <script src="config.js?v=20261214m"></script>
+  <script src="js/publication.js?v=20261214m"></script>
+  <script src="js/view.js?v=20261214m"></script>
+  <script src="js/drive.js?v=20261214m"></script>
+  <script src="js/references.js?v=20261214m"></script>
+  <script src="js/anonymous.js?v=20261214m"></script>
+  <script src="js/public.js?v=20261214m"></script>
+  <script src="js/open.js?v=20261214m"></script>
+  <script src="js/preview.js?v=20261214m"></script>
+  <script src="js/app.js?v=20261214m"></script>
 </body>
 </html>

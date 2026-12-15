@@ -10,8 +10,9 @@ Shared fixture: [`../fixtures/cloud/dashboard.json`](../fixtures/cloud/dashboard
 | --- | --- | --- |
 | Publication format | Gateway sample is four files under `outpost/cloud/sample/`. `SPEC.md` §3.8 and `docs/cloud.md` describe that sample. | One provider-independent `dashboard.json`. |
 | Provider registry | `registry.py` lists Drive, Dropbox, Box. GitHub is absent. | GitHub is a monitoring-only provider. Box is out of this sprint. |
-| Scheduler | Cloud worker stays idle. No 30/60-minute publisher. | Tests inject clock/config. Do not change product defaults. |
-| Hub default path | `/` still loads GIS when a viewer client id is present. | V01 anonymous MVP. Authenticated UI stays until a deliberate cleanup. |
+| Scheduler | Cloud worker stays idle. Adopted default is 60 minutes. Drive and Dropbox skip unchanged bytes. GitHub already skips an unchanged dashboard. | Tests inject clock/config. The publication loop is not built. |
+| Hub default path | `/` shows Open a gateway over a blurred sample preview and remembers opened gateways in this browser. Local-only preview controls switch sample states. | V01 anonymous MVP. No GIS, Picker, or Connect on the default page. No provider call from the preview. |
+| Hub views | Sidebar Home and Experiments. `#home`, `#experiments`, and `#experiments/<id>` switch views and keep the dashboard query. Experiment plots load Plotly from `cdn.plot.ly` on first open. | Unit route checks in `tests/preview.test.js`. Plotly is not in `index.html`. |
 | Hub polling | Anonymous path polls every 60 seconds. | Feasibility interval, not a production default. |
 | Drive scope | Gateway uses `drive.file` device flow. | Do not widen scope or replace the working flow. |
 

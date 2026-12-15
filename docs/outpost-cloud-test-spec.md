@@ -69,10 +69,10 @@ Keep the current `.hublink-drive-id` binding. A gateway name is a namespace/disp
 
 ## 3. Scheduling and packages
 
-The exact periodic intervals are not yet approved. For test fixtures and a provisional product default, use **30 minutes for Remote Viewer** and **60 minutes for Data Archive**, rather than the earlier 5/15-minute proposal. If existing settings differ, report them and request a product decision before changing defaults. Tests should use an injected clock/configuration rather than depend on these particular values or sleep for real intervals.
+The adopted periodic publication default is **60 minutes for Remote Viewer** and **60 minutes for Data Archive**. Tests should use an injected clock/configuration rather than depend on these particular values or sleep for real intervals. The Gateway worker stays idle until a publication loop is built. That loop must use this default.
 
 - No work when cloud is disabled. Initial publication may be triggered explicitly after configuration; no unsolicited network checks.
-- A scheduling cycle should coalesce work. Skip unchanged archive files and avoid needless snapshot writes. A snapshot may still require a freshness timestamp when due; define freshness consistently rather than fabricating recent data.
+- A scheduling cycle should coalesce work. Drive, Dropbox, and GitHub skip a write when the remote bytes already match. An unchanged snapshot keeps its previous `published_at` and generation. Freshness is the time of the last content change. Do not rewrite a timestamp only to show that a cycle ran.
 - Use one background worker or the existing equivalent. Do not run overlapping publication/packaging jobs. Retry transient failures with bounded backoff; no catch-up storm after reboot or extended outage. Give collection priority and bound CPU, memory and temporary disk use.
 - Archive reads only landed files, not hidden temporary files. A landed CSV may still grow. New or changed versions are copied to their existing cloud path; local deletion does not delete cloud copies. Do not shrink a remote archive accidentally or mark a changed file as fully published if the local source changed during transfer. Detect files skipped or lost before publication when observable; no claim of complete backup when retention has already deleted files.
 - **Experiment Packages:** one global automatic schedule: Never (default), Daily, Weekly; optional on-demand package generation/publication for an individual experiment. No per-experiment schedule settings. Keep current rolling ZIP for each eligible experiment, replacing in place rather than accumulating versions intentionally. Local ZIP download is provider-independent, including offline and GitHub configurations.
@@ -312,7 +312,8 @@ Do not ask for additional registrations unless a documented provider constraint 
 
 ## Decisions intentionally left open
 
-- Final publication intervals and polling cadence (proposed 30/60-minute Gateway defaults only).
+- Hub polling cadence. Gateway publication defaults are adopted: 60 minutes for Remote Viewer and Data Archive, and no write when the remote bytes are unchanged.
+- The Gateway publication loop itself. The worker stays idle until that loop is built.
 - Exact dashboard schema/size bounds and retention of older experiments.
 - Exact safe name collision handling/rename UI and GitHub repository mapping (proposed conservative rules above).
 - Dropbox archive-only fallback if anonymous browser retrieval fails.

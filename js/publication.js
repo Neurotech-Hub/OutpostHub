@@ -107,9 +107,11 @@
       }
       var devices = Array.isArray(item.devices) ? item.devices : [];
       experimentRows.push({
+        id: asText(item.id) || asText(item.name),
         name: asText(item.name),
         status: asText(item.status),
         devices: devices.map(asText).join(", "),
+        deviceList: devices.map(asText),
       });
     }
 
@@ -148,11 +150,17 @@
       }
       var xs = Array.isArray(series.x) ? series.x : [];
       var ys = Array.isArray(series.y) ? series.y : [];
+      var count = Math.min(xs.length, ys.length);
       seriesRows.push({
         experiment: asText(series.experiment),
         device: asText(series.device),
-        points: Math.min(xs.length, ys.length),
+        points: count,
         last: ys.length ? ys[ys.length - 1] : "",
+        times: xs.slice(0, count).map(asText),
+        values: ys.slice(0, count).map(function (value) {
+          var number = Number(value);
+          return typeof value === "number" && isFinite(number) ? number : null;
+        }),
       });
     }
 

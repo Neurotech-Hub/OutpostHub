@@ -629,15 +629,41 @@
     });
   }
 
+  function showDashboard() {
+    if (window.OutpostHubPreview) {
+      window.OutpostHubPreview.setPreview(false);
+    }
+  }
+
   function start() {
+    var reference = window.OutpostHubReferences ? window.OutpostHubReferences.parse(window.location.search) : { requested: false };
+    if (reference.requested && reference.ok && window.OutpostHubOpen) {
+      window.OutpostHubOpen.remember(window.location.search);
+    }
     if (window.OutpostHubAnonymous && window.OutpostHubAnonymous.isRequested()) {
+      showDashboard();
       window.OutpostHubAnonymous.start();
       return;
     }
     if (window.OutpostHubPublic && window.OutpostHubPublic.isRequested()) {
+      showDashboard();
       window.OutpostHubPublic.start();
       return;
     }
+    if (reference.requested) {
+      showDashboard();
+      window.OutpostHubView.render({ available: false, error: reference.error || "This dashboard link is not supported." }, "Dashboard link.");
+      setStatus("Unavailable", "error");
+      showBanner(els.driveError, els.driveErrorText, reference.error || "This dashboard link is not supported.");
+      return;
+    }
+    if (window.OutpostHubOpen) {
+      window.OutpostHubOpen.start();
+    }
+    if (window.OutpostHubPreview) {
+      window.OutpostHubPreview.start();
+    }
+    return;
     disconnectedUi();
     refreshSetup();
     var redirected = window.OutpostHubDrive.readRedirectResult();

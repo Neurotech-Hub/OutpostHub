@@ -31,7 +31,20 @@ function fakeNode(extra) {
       className: "",
       disabled: false,
       value: "",
+      style: {},
+      children: [],
+      attributes: {},
       addEventListener: function () {},
+      appendChild: function (child) {
+        this.children.push(child);
+        return child;
+      },
+      setAttribute: function (name, value) {
+        this.attributes[name] = String(value);
+      },
+      removeAttribute: function (name) {
+        delete this.attributes[name];
+      },
     },
     extra || {}
   );
@@ -65,11 +78,23 @@ function anonymousContext(search, fetchImpl) {
     "[data-collection]",
     "[data-drive]",
     "[data-last-file]",
+    "[data-publication-missing-text]",
     "[data-experiments]",
+    "[data-experiment-count]",
     "[data-files]",
-    "[data-batteries]",
-    "[data-series]",
-    "[data-dashboard-extra]",
+    "[data-file-count]",
+    "[data-devices]",
+    "[data-device-count]",
+    "[data-experiments-gateway]",
+    "[data-experiment-cards]",
+    "[data-experiments-empty]",
+    "[data-nav-experiment-count]",
+    "[data-experiment-name]",
+    "[data-experiment-status]",
+    "[data-experiment-devices]",
+    "[data-experiment-device-list]",
+    "[data-experiment-plot]",
+    "[data-plot-status]",
     "[data-refresh-status]",
     "[data-last-refresh]",
     "[data-request-count]",
@@ -80,10 +105,6 @@ function anonymousContext(search, fetchImpl) {
   selectors.forEach(function (selector) {
     nodes[selector] = fakeNode();
   });
-  nodes["[data-experiments]"].appendChild = function () {};
-  nodes["[data-files]"].appendChild = function () {};
-  nodes["[data-batteries]"].appendChild = function () {};
-  nodes["[data-series]"].appendChild = function () {};
   const timers = [];
   const context = {
     window: {},
@@ -127,6 +148,7 @@ function anonymousContext(search, fetchImpl) {
   };
   context.window = context;
   loadScript("js/publication.js", context);
+  loadScript("js/view.js", context);
   loadScript("js/anonymous.js", context);
   context.__nodes = nodes;
   context.__timers = timers;
