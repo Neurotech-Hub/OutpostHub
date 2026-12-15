@@ -8,7 +8,7 @@ The first Hub was a signed-in Google Drive viewer. It loaded Google Identity Ser
 
 - The account that owned the folder could read it by folder id.
 - An invited account could open the folder in Drive, but under `drive.file` the API listed no children. Picker could grant the files, in two passes because the sample spanned two folders.
-- A synthetic check (`investigate.html`) showed that one shared file, read by id, keeps working after an in-place update, a new token, and a later session.
+- A one-off check showed that one shared file, read by id, keeps working after an in-place update, a new token, and a later session.
 
 Conclusion: one persistent file is far simpler than a folder of files. The scope stayed `drive.file`.
 

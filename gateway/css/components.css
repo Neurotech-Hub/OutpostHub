@@ -1372,6 +1372,51 @@ a.table__group-name:hover {
   }
 }
 
+/* .table--compact: a .table--stack list of devices kept to two lines on
+   narrow screens. The device and the second cell (battery) share the first
+   line; later cells sit under it, in the secondary color, with even cells at
+   the right. Cell labels and notes outside the device cell stay available to
+   screen readers and in the time's title. */
+@media (max-width: 640px) {
+  .table--compact tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .table--compact tbody tr > *,
+  .table--compact tbody tr > :last-child:not(:only-child) {
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .table-wrap--inset .table--compact tbody tr:not(.table__group) > * {
+    padding: 0;
+  }
+
+  .table--compact tbody tr > :nth-child(even) {
+    justify-self: end;
+    text-align: right;
+  }
+
+  .table--compact tbody tr > :nth-child(n + 3) {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  .table--compact .table__label,
+  .table--compact tbody td:not(.col-main) .table__note {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 /* A path with its leading folder dimmed: NODE/2026-12-07/log.csv */
 .path {
   font-family: var(--font-mono);

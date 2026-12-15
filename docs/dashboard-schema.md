@@ -38,7 +38,7 @@ The content hash covers everything except `generation`, `published_at`, `checked
 {
   "health": {"state": "ok", "label": "Healthy"},
   "disk": {"percent_used": 0.93},
-  "version": {"app": "0.1.0"}
+  "version": {"app": "0.2.0"}
 }
 ```
 

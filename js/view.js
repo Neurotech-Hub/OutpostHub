@@ -194,6 +194,7 @@
 
   function deviceTable(publication, devices, experimentId) {
     var table = ui.table([["Device", "col-main"], ["Battery"], ["Last connected"], ["Files"]]);
+    table.node.querySelector("table").classList.add("table--compact");
     devices.forEach(function (device) {
       var row = root.OutpostHubPublication.deviceRow(publication, device) || { device: device, battery: null, lastConnected: null };
       var label = root.OutpostHubPublication.labelOf(publication, device, experimentId);

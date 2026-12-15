@@ -1100,6 +1100,26 @@
   margin: var(--space-3) 0 0;
 }
 
+.network-sheet__lede {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.network-sheet__cloud {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: var(--border);
+  font-size: var(--text-sm);
+}
+
+.network-sheet__cloud p {
+  margin: 0;
+}
+
 .network-sheet__foot {
   margin: var(--space-4) 0 0;
 }
@@ -1247,6 +1267,428 @@
   object-position: 62% 30%;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 40%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 40%);
+}
+
+/* --------------------------------------------------------------------- Cloud */
+
+.cloud-lede {
+  margin-bottom: var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.cloud-logo {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.cloud-logo--mono {
+  color: var(--color-text);
+}
+
+.cloud-provider__logo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.cloud-provider__logo--lg {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.cloud-provider__logo--lg .cloud-logo {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+/* Provider choice: three cards in a row, one column on a phone. */
+.cloud-providers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.cloud-provider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+
+.cloud-provider:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  background: var(--color-surface-hover);
+}
+
+.cloud-provider:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.cloud-provider:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.cloud-provider__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.cloud-provider__name {
+  font-weight: var(--weight-semibold);
+}
+
+.cloud-provider__desc {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.cloud-provider__chevron {
+  display: inline-flex;
+  color: var(--color-text-muted);
+}
+
+.cloud-provider:hover:not(:disabled) .cloud-provider__chevron {
+  color: var(--color-accent-fg);
+}
+
+/* One sign-in step in place of the provider cards. */
+.cloud-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 36rem;
+}
+
+.cloud-step__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.cloud-step__title {
+  font-weight: var(--weight-semibold);
+}
+
+.cloud-step__code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.cloud-code {
+  padding: var(--space-2) var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  letter-spacing: 0.12em;
+}
+
+.cloud-step a,
+.cloud-row a {
+  overflow-wrap: anywhere;
+}
+
+/* Connection: logo, name and state, then the actions on the right. */
+.cloud-conn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.cloud-conn__main {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.cloud-conn__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.cloud-pill::before {
+  content: "";
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+.cloud-conn__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.cloud-conn__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cloud-menu .plot-menu__list {
+  z-index: 20;
+  min-width: 14rem;
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-md);
+}
+
+/* Publication: key-value rows beside the Outpost Hub link. */
+.cloud-pub {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.card__body > .banner + .cloud-pub {
+  margin-top: var(--space-4);
+}
+
+.cloud-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.cloud-row {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 2.5rem;
+  padding: var(--space-2) 0;
+  border-bottom: var(--border);
+  font-size: var(--text-sm);
+}
+
+.cloud-row:last-child {
+  border-bottom: 0;
+}
+
+.cloud-row dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.cloud-row dt .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.cloud-row dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cloud-row__value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cloud-row code {
+  font-size: var(--text-xs);
+}
+
+.cloud-row__ext {
+  display: inline-flex;
+  margin-left: var(--space-1);
+  vertical-align: -0.125em;
+}
+
+.cloud-row__sub {
+  flex-basis: 100%;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.cloud-hub {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+}
+
+.cloud-hub__title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.cloud-hub__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Light tile and quiet zone: phones read dark modules on light, in either theme. */
+.cloud-hub__qr {
+  align-self: center;
+  width: 11rem;
+  max-width: 100%;
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  background: #fff;
+}
+
+.cloud-hub__qr .qr {
+  display: block;
+  width: 100%;
+  height: auto;
+  shape-rendering: crispEdges;
+}
+
+.cloud-hub__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.cloud-hub__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.cloud-hub__show summary {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.cloud-hub__show .input {
+  width: 100%;
+  margin-top: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.cloud-dialog {
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.cloud-dialog form {
+  gap: var(--space-3);
+}
+
+.cloud-dialog .form-actions {
+  position: static;
+  flex-direction: row;
+  padding: 0;
+  border-top: 0;
+  background: none;
+}
+
+.cloud-preview {
+  margin-top: var(--space-5);
+}
+
+.cloud-preview > * + * {
+  margin-top: var(--space-3);
+}
+
+.cloud-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: var(--border);
+}
+
+.cloud-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-4);
+}
+
+.cloud-foot__status {
+  flex: 1;
+  min-width: 10rem;
+}
+
+.cloud-foot__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (max-width: 900px) {
+  .cloud-providers {
+    grid-template-columns: 1fr;
+  }
+
+  .cloud-pub {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .cloud-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+
+  .cloud-conn__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .cloud-foot__actions {
+    width: 100%;
+  }
+
+  .cloud-foot__actions .btn {
+    flex: 1;
+  }
 }
 
 /* ---------------------------------------------------- Style guide (dev only) */

@@ -443,6 +443,15 @@ html.hub-dashboard [data-landing] {
     width: 70vw;
     opacity: 0.5;
   }
+
+  .site-foot__inner {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .site-foot__credit {
+    margin-left: 0;
+  }
 }
 
 /* Local preview controls, shown on localhost only. While the open dialog is
