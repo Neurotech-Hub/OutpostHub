@@ -14,6 +14,29 @@
 (function (root) {
   var ui = root.OutpostHubUi;
   var PROVIDERS = { drive: "Google Drive", dropbox: "Dropbox", github: "GitHub" };
+  var SVG = "http://www.w3.org/2000/svg";
+  var PROVIDER_MARKS = {
+    drive: {
+      viewBox: "0 0 87.3 78",
+      paths: [
+        ["#0066da", "m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z"],
+        ["#00ac47", "m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0-1.2 4.5h27.5z"],
+        ["#ea4335", "m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z"],
+        ["#00832d", "m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z"],
+        ["#2684fc", "m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z"],
+        ["#ffba00", "m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z"],
+      ],
+    },
+    dropbox: {
+      viewBox: "0 0 24 24",
+      paths: [["#0061ff", "M6 1.807 0 5.629l6 3.822 6.001-3.822zm12 0-6 3.822 6 3.822 6-3.822zM0 13.274l6 3.822 6.001-3.822L6 9.452zm18-3.822-6 3.822 6 3.822 6-3.822zM6 18.371l6.001 3.822 6-3.822-6-3.822z"]],
+    },
+    github: {
+      viewBox: "0 0 24 24",
+      mono: true,
+      paths: [["currentColor", "M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"]],
+    },
+  };
   var SECTIONS = { status: "status", gateway: "the gateway name", experiments: "experiments", plot_types: "plot types", devices: "devices", series: "plot data", files: "files" };
   var last = { key: "", update: null, opts: {} };
   var listening = false;
@@ -255,20 +278,27 @@
     return foot;
   }
 
-  function renderHome(target, publication, opts) {
-    var name = publication.gateway.name || "Gateway";
-    var refresh = ui.el("button", "btn", "Refresh");
-    refresh.type = "button";
-    refresh.addEventListener("click", function () {
-      if (opts.onRefresh) {
-        opts.onRefresh();
-      }
-    });
-    var sub = [];
-    if (PROVIDERS[opts.provider]) {
-      sub.push(PROVIDERS[opts.provider]);
+  function providerMark(provider) {
+    var mark = PROVIDER_MARKS[provider];
+    if (!mark) {
+      return ui.icon("cloud");
     }
-    target.appendChild(pageHead(name, { sub: sub, aside: refresh }));
+    var svg = document.createElementNS(SVG, "svg");
+    svg.setAttribute("class", mark.mono ? "cloud-logo cloud-logo--mono" : "cloud-logo");
+    svg.setAttribute("viewBox", mark.viewBox);
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    mark.paths.forEach(function (part) {
+      var path = document.createElementNS(SVG, "path");
+      path.setAttribute("fill", part[0]);
+      path.setAttribute("d", part[1]);
+      svg.appendChild(path);
+    });
+    return svg;
+  }
+
+  function renderHome(target, publication) {
+    target.appendChild(ui.el("h1", "visually-hidden", "Home"));
 
     var grid = ui.el("div", "home-grid");
     var stats = ui.el("div", "home-grid__stats kpi-grid");
@@ -541,6 +571,10 @@
     var rowsOut = [];
     var disk = null;
     var checked = ui.epochOf(publication.checkedAt || publication.publishedAt);
+    if (PROVIDERS[last.opts.provider]) {
+      var providerName = ui.el("span", "health__provider", PROVIDERS[last.opts.provider]);
+      rowsOut.push(["Provider", null, providerName, providerMark(last.opts.provider)]);
+    }
     if (checked != null) {
       rowsOut.push(["Updated", null, ui.time(checked), "clock"]);
     }
@@ -548,20 +582,25 @@
       rowsOut.push(["Health", status.health.state, status.health.label, "pulse"]);
       disk = status.diskPercent;
     }
-    health.appendChild(ui.health(rowsOut, disk, publication.gateway.name));
+    var card = ui.health(rowsOut, disk, publication.gateway.name);
+    var refresh = ui.el("button", "btn btn--sm hub-health__refresh");
+    refresh.type = "button";
+    refresh.appendChild(ui.icon("refresh"));
+    refresh.appendChild(ui.el("span", "", "Refresh"));
+    refresh.setAttribute("aria-label", "Refresh");
+    refresh.addEventListener("click", function () {
+      if (last.opts.onRefresh) {
+        last.opts.onRefresh();
+      }
+    });
+    card.appendChild(refresh);
+    health.appendChild(card);
   }
 
   function renderBanners(update, opts) {
     var box = clear(node("[data-banners]"));
     if (!box) {
       return;
-    }
-    if (opts && opts.sample) {
-      box.appendChild(ui.banner(
-        "info",
-        "Sample dashboard",
-        "This is bundled example data, not a live Gateway. Open a Hub link from your Gateway's Cloud page to see your own devices."
-      ));
     }
     if (update.state === "stale") {
       var text = (update.error ? update.error + " " : "") + "The dashboard below is from the last good read" + (update.readAt ? ", " + ui.ago(update.readAt / 1000) : "") + ".";
@@ -653,7 +692,7 @@
     } else if (where.view === "experimenter") {
       renderExperimenter(target, publication, where.id);
     } else {
-      renderHome(target, publication, opts);
+      renderHome(target, publication);
     }
   }
 

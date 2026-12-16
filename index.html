@@ -6,15 +6,15 @@
   from gateway/ (scripts/sync-styles.sh); css/hub.css adds only Hub layout.
 
   Two views, chosen before first paint by html.hub-dashboard (set when the
-  URL has ?provider= or ?sample):
-    [data-landing]           no link: header, open form, remembered gateways
+  URL has ?provider= or ?sample). ?sample&embed keeps that dashboard inside
+  the landing preview iframe and hides connection controls:
+    [data-landing]           no link: header, open form, sample preview, remembered gateways
     [data-shell]             a dashboard in the Gateway's frame
 
   Script contract:
     [data-open-form]         open.js: the pasted Hub link; [data-open-error]
     [data-remembered-section] open.js: shown only when this browser has gateways
     [data-remembered]        open.js: one card per remembered gateway
-    [data-landing-title]     Welcome back / Welcome to Outpost Hub
     [data-content]           view.js renders Home, Experiments, or one experiment
     [data-banners]           stale read and missing-section banners
     [data-nav]               Home and Experiments; view.js marks the current one
@@ -39,48 +39,18 @@
   <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="img/icon-512.png">
   <link rel="preload" href="gateway/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="gateway/css/tokens.css">
   <link rel="stylesheet" href="gateway/css/base.css">
   <link rel="stylesheet" href="gateway/css/components.css">
   <link rel="stylesheet" href="gateway/css/pages.css">
   <link rel="stylesheet" href="css/hub.css">
-  <script>(function (d) { d.classList.add("js"); try { var q = new URLSearchParams(location.search); if (q.has("provider") || q.has("sample")) d.classList.add("hub-dashboard"); if (localStorage.getItem("outpost.sidebar") === "collapsed") d.classList.add("sidebar-collapsed"); } catch (e) {} })(document.documentElement);</script>
+  <script>(function (d) { d.classList.add("js"); try { var q = new URLSearchParams(location.search); if (q.has("provider") || q.has("sample")) d.classList.add("hub-dashboard"); if (q.has("sample") && q.has("embed")) d.classList.add("hub-embed"); if (localStorage.getItem("outpost.sidebar") === "collapsed") d.classList.add("sidebar-collapsed"); } catch (e) {} })(document.documentElement);</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <div class="hub-landing" data-landing>
-    <div class="hub-landing__art hub-landing__art--corner" aria-hidden="true"><svg viewBox="0 0 600 320" fill="none" aria-hidden="true" focusable="false" style="color:var(--color-accent,#159be5)">
-        <defs>
-          <linearGradient id="landing-corner-fade-left" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="600" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity="0.85"/><stop offset="0.25" stop-color="currentColor" stop-opacity="0.78"/><stop offset="0.55" stop-color="currentColor" stop-opacity="0.28"/><stop offset="0.85" stop-color="currentColor" stop-opacity="0.06"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
-        </defs>
-        <g stroke="url(#landing-corner-fade-left)" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M -30 -54 C 38 -35 94 23 125 87 S 200 161 272 150 S 414 166 650 256" stroke-width="1.0" opacity="0.18"/>
-          <path d="M -30 -32 C 47 -15 100 40 135 106 S 215 180 288 171 S 426 185 650 274" stroke-width="1.0" opacity="0.3"/>
-          <path d="M -30 -10 C 56 5 106 57 145 125 S 230 199 304 192 S 438 204 650 292" stroke-width="1.0" opacity="0.44"/>
-          <path d="M -30 12 C 65 25 112 74 155 144 S 245 218 320 213 S 450 223 650 310" stroke-width="1.8" opacity="1"/>
-          <path d="M -30 34 C 74 45 118 91 165 163 S 260 237 336 234 S 462 242 650 328" stroke-width="1.0" opacity="0.16"/>
-          <path d="M -30 56 C 83 65 124 108 175 182 S 275 256 352 255 S 474 261 650 346" stroke-width="1.0" opacity="0.11"/>
-          <path d="M -30 78 C 92 85 130 125 185 201 S 290 275 368 276 S 486 280 650 364" stroke-width="1.0" opacity="0.075"/>
-          <path d="M -30 100 C 101 105 136 142 195 220 S 305 294 384 297 S 498 299 650 382" stroke-width="1.0" opacity="0.055"/>
-        </g>
-      </svg></div>
-    <div class="hub-landing__art hub-landing__art--corner hub-landing__art--mirror" aria-hidden="true"><svg viewBox="0 0 600 320" fill="none" aria-hidden="true" focusable="false" style="color:var(--color-accent,#159be5)">
-        <defs>
-          <linearGradient id="landing-corner-fade-right" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="600" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity="0.85"/><stop offset="0.25" stop-color="currentColor" stop-opacity="0.78"/><stop offset="0.55" stop-color="currentColor" stop-opacity="0.28"/><stop offset="0.85" stop-color="currentColor" stop-opacity="0.06"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
-        </defs>
-        <g stroke="url(#landing-corner-fade-right)" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M -30 -54 C 38 -35 94 23 125 87 S 200 161 272 150 S 414 166 650 256" stroke-width="1.0" opacity="0.18"/>
-          <path d="M -30 -32 C 47 -15 100 40 135 106 S 215 180 288 171 S 426 185 650 274" stroke-width="1.0" opacity="0.3"/>
-          <path d="M -30 -10 C 56 5 106 57 145 125 S 230 199 304 192 S 438 204 650 292" stroke-width="1.0" opacity="0.44"/>
-          <path d="M -30 12 C 65 25 112 74 155 144 S 245 218 320 213 S 450 223 650 310" stroke-width="1.8" opacity="1"/>
-          <path d="M -30 34 C 74 45 118 91 165 163 S 260 237 336 234 S 462 242 650 328" stroke-width="1.0" opacity="0.16"/>
-          <path d="M -30 56 C 83 65 124 108 175 182 S 275 256 352 255 S 474 261 650 346" stroke-width="1.0" opacity="0.11"/>
-          <path d="M -30 78 C 92 85 130 125 185 201 S 290 275 368 276 S 486 280 650 364" stroke-width="1.0" opacity="0.075"/>
-          <path d="M -30 100 C 101 105 136 142 195 220 S 305 294 384 297 S 498 299 650 382" stroke-width="1.0" opacity="0.055"/>
-        </g>
-      </svg></div>
-
     <header class="hub-landing__head">
       <a class="brand hub-brand" href="./">
         <span class="brand__text">
@@ -93,24 +63,14 @@
 
     <main class="hub-landing__main" id="main-landing">
       <section class="hub-landing__hero" aria-labelledby="landing-title">
-        <div class="hub-landing__art hub-landing__art--hero" aria-hidden="true"><svg viewBox="0 0 1200 320" fill="none" aria-hidden="true" focusable="false" style="color:var(--color-accent,#159be5)">
-        <defs>
-          <linearGradient id="landing-hero-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="0.12" stop-color="currentColor" stop-opacity="0.25"/><stop offset="0.38" stop-color="currentColor" stop-opacity="0.65"/><stop offset="0.65" stop-color="currentColor" stop-opacity="0.65"/><stop offset="0.83" stop-color="currentColor" stop-opacity="0.95"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
-        </defs>
-        <g stroke="url(#landing-hero-fade)" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M -40 161 C 70 85 125 68 228 120 S 372 171 480 112 S 646 56 744 81 S 894 141 1000 31 S 1135 -39 1240 53" stroke-width="1.0" opacity="0.18"/>
-          <path d="M -40 180 C 70 102 125 89 228 139 S 372 191 480 129 S 646 74 744 102 S 894 158 1000 51 S 1135 -17 1240 75" stroke-width="1.0" opacity="0.3"/>
-          <path d="M -40 199 C 70 119 125 110 228 158 S 372 211 480 146 S 646 92 744 123 S 894 175 1000 71 S 1135 5 1240 97" stroke-width="1.0" opacity="0.44"/>
-          <path d="M -40 218 C 70 136 125 131 228 177 S 372 231 480 163 S 646 110 744 144 S 894 192 1000 91 S 1135 27 1240 119" stroke-width="1.8" opacity="1"/>
-          <path d="M -40 237 C 70 153 125 152 228 196 S 372 251 480 180 S 646 128 744 165 S 894 209 1000 111 S 1135 49 1240 141" stroke-width="1.0" opacity="0.16"/>
-          <path d="M -40 256 C 70 170 125 173 228 215 S 372 271 480 197 S 646 146 744 186 S 894 226 1000 131 S 1135 71 1240 163" stroke-width="1.0" opacity="0.11"/>
-          <path d="M -40 275 C 70 187 125 194 228 234 S 372 291 480 214 S 646 164 744 207 S 894 243 1000 151 S 1135 93 1240 185" stroke-width="1.0" opacity="0.075"/>
-        </g>
-      </svg></div>
         <div class="hub-landing__intro">
-          <h1 class="hub-landing__title" id="landing-title" data-landing-title>Welcome to Outpost Hub.</h1>
-          <p class="hub-landing__lede">Monitor devices, follow experiments and access your research data from anywhere.</p>
-          <a class="hub-landing__sample" href="?sample">View sample dashboard<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <h1 class="hub-landing__title" id="landing-title"><span>Your experimental data</span><span><em>from anywhere.</em></span></h1>
+          <p class="hub-landing__lede">Outpost gateways are a low power bluetooth bridge to behavior nodes. Use one click to sync experiments to the cloud.</p>
+          <ul class="hub-landing__points">
+            <li class="hub-landing__point"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5 9.5 17 19 7"/></svg>Your cloud account, no servers or fees</li>
+            <li class="hub-landing__point"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5 9.5 17 19 7"/></svg>Institutional network protection</li>
+            <li class="hub-landing__point"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5 9.5 17 19 7"/></svg>View experiments or download data</li>
+          </ul>
         </div>
 
         <section class="card hub-landing__open" aria-labelledby="open-title">
@@ -120,22 +80,156 @@
               <p class="small muted">Find your dashboard link on your Outpost Gateway's Cloud page.</p>
             </div>
             <div class="field">
-              <label class="field__label" for="f-dashboard-link">Outpost Hub link</label>
-              <div class="hub-landing__input">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>
-                <input class="input input--mono" id="f-dashboard-link" name="dashboardLink" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…/?provider=…" aria-describedby="f-dashboard-link-hint">
+              <label class="visually-hidden" for="f-dashboard-link">Outpost Hub link</label>
+              <div class="hub-landing__link">
+                <div class="hub-landing__input">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>
+                  <input class="input input--mono" id="f-dashboard-link" name="dashboardLink" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…/?provider=…">
+                </div>
+                <ul class="hub-landing__providers" aria-hidden="true">
+                  <li><svg class="cloud-logo" viewBox="0 0 87.3 78" focusable="false"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0-1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg></li>
+                  <li><svg class="cloud-logo" viewBox="0 0 24 24" focusable="false"><path fill="#0061ff" d="M6 1.807 0 5.629l6 3.822 6.001-3.822zm12 0-6 3.822 6 3.822 6-3.822zM0 13.274l6 3.822 6.001-3.822L6 9.452zm18-3.822-6 3.822 6 3.822 6-3.822zM6 18.371l6.001 3.822 6-3.822-6-3.822z"/></svg></li>
+                  <li><svg class="cloud-logo cloud-logo--mono" viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg></li>
+                </ul>
               </div>
-              <p class="field__hint" id="f-dashboard-link-hint">Google Drive, Dropbox, or GitHub. The file is read without signing in, and this page never contacts the Gateway.</p>
             </div>
             <div class="banner banner--error" role="alert" data-open-error hidden>
               <span class="banner__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5l5 5M14.5 9.5l-5 5"/></svg></span>
               <div class="banner__body"><div class="banner__text"><p data-open-error-text></p></div></div>
             </div>
-            <button class="btn btn--primary hub-landing__submit" type="submit">Open dashboard<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-            <p class="hub-landing__note"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 5 6v5.5c0 4.2 3 7.6 7 9 4-1.4 7-4.8 7-9V6zM9 12l2 2 4-4"/></svg>No account required</p>
+            <div class="hub-landing__actions">
+              <button class="btn btn--primary hub-landing__submit" type="submit">Open dashboard<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+              <button class="hub-landing__sample" type="button" data-sample-toggle aria-expanded="false" aria-controls="sample-preview"><span data-sample-label>View sample</span><svg class="icon hub-landing__sample-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+            </div>
           </form>
         </section>
       </section>
+
+      <section class="hub-sample" id="sample-preview" data-sample-preview aria-label="Sample dashboard preview">
+        <div class="hub-sample__window" data-sample-window>
+          <div class="hub-sample__chrome" aria-hidden="true">
+            <span class="hub-sample__dots"><span></span><span></span><span></span></span>
+          </div>
+          <div class="hub-sample__stage" data-sample-stage>
+            <p class="hub-sample__status" data-sample-status>Loading sample</p>
+            <iframe class="hub-sample__frame" data-sample-frame title="Sample dashboard" tabindex="-1" inert aria-hidden="true"></iframe>
+          </div>
+        </div>
+      </section>
+
+      <section class="hub-proof" aria-labelledby="proof-title">
+        <div class="hub-proof__photo" aria-hidden="true"></div>
+        <div class="hub-proof__inner">
+          <p class="hub-proof__kicker" id="proof-title">Leveraged by leading institutions to transfer</p>
+          <p class="hub-proof__count">250,000+ <span>files</span></p>
+          <ul class="hub-proof__logos">
+            <li class="hub-proof__logo">
+              <img src="img/logo-washu-medicine.png" width="373" height="160" alt="WashU Medicine">
+            </li>
+            <li class="hub-proof__logo">
+              <img src="img/logo-michigan.png" width="147" height="160" alt="University of Michigan">
+            </li>
+            <li class="hub-proof__logo hub-proof__logo--columbia">
+              <img src="img/logo-columbia.png" width="491" height="72" alt="Columbia University">
+            </li>
+            <li class="hub-proof__logo">
+              <img src="img/logo-uab-medicine.svg" width="349" height="160" alt="UAB Medicine">
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="hub-stories">
+        <section class="hub-story" aria-labelledby="story-problem">
+          <div class="hub-story__copy">
+            <p class="hub-story__index">01. THE PROBLEM</p>
+            <h2 class="hub-story__title" id="story-problem">Continuous experiments need continuous oversight.</h2>
+            <p class="hub-story__body">Manually retrieving data from experimental devices is time-consuming and offers only periodic insight into experimental progress. Between retrievals, device failures and interruptions can go unnoticed, leading to incomplete datasets.</p>
+          </div>
+          <figure class="hub-story__panel hub-story__panel--problem">
+            <div class="hub-story__overlay hub-story__overlay--start">
+              <p class="hub-story__problem-title">Eliminate the <em>manual</em> workload.</p>
+            </div>
+          </figure>
+        </section>
+
+        <section class="hub-story" aria-labelledby="story-hardware">
+          <div class="hub-story__copy">
+            <p class="hub-story__index">02. The Hardware</p>
+            <h2 class="hub-story__title" id="story-hardware">From device to dashboard.</h2>
+            <p class="hub-story__body">Hublink Nodes transfer experimental data wirelessly to gateways running Outpost, our open-source collection and management software. Gateways operate entirely offline or optionally publish to your own cloud storage for remote access through OutpostHub.</p>
+            <button class="btn hub-story__more" type="button" data-get-started>Learn more</button>
+          </div>
+          <div class="hub-story__visual">
+            <figure class="hub-story__panel hub-story__panel--architecture">
+              <div class="hub-story__overlay hub-story__overlay--caption">
+                <p class="hub-story__compat-title">Your <em>data</em>. Your <em>storage</em>.</p>
+              </div>
+            </figure>
+            <div class="hub-story__compat">
+              <table class="hub-story__matrix">
+                <caption class="visually-hidden">Storage providers, raw data, and dashboards</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Provider</th>
+                    <th scope="col">Raw data</th>
+                    <th scope="col">Dashboards</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><svg class="cloud-logo" viewBox="0 0 87.3 78" aria-hidden="true" focusable="false"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0-1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg>Google Drive</th>
+                    <td><span aria-hidden="true">✓</span><span class="visually-hidden">Yes</span></td>
+                    <td><span aria-hidden="true">✓</span><span class="visually-hidden">Yes</span></td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><svg class="cloud-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#0061ff" d="M6 1.807 0 5.629l6 3.822 6.001-3.822zm12 0-6 3.822 6 3.822 6-3.822zM0 13.274l6 3.822 6.001-3.822L6 9.452zm18-3.822-6 3.822 6 3.822 6-3.822zM6 18.371l6.001 3.822 6-3.822-6-3.822z"/></svg>Dropbox</th>
+                    <td><span aria-hidden="true">✓</span><span class="visually-hidden">Yes</span></td>
+                    <td><span aria-hidden="true">✓</span><span class="visually-hidden">Yes</span></td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><svg class="cloud-logo cloud-logo--mono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>GitHub</th>
+                    <td><span aria-hidden="true">—</span><span class="visually-hidden">No</span></td>
+                    <td><span aria-hidden="true">✓</span><span class="visually-hidden">Yes</span></td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="hub-story__compat-note">Research data stays in storage you own. OutpostHub reads the published dashboard and does not host the files. GitHub publishing is limited to dashboard data.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="hub-story" aria-labelledby="story-team">
+          <div class="hub-story__copy">
+            <p class="hub-story__index">03. The Team</p>
+            <h2 class="hub-story__title" id="story-team">Scalable, robust, and open experimental infrastructure.</h2>
+            <p class="hub-story__body">We are scientists and engineers at WashU Medicine who believe that scaling behavioral neuroscience is fundamental to its progress. Our work is informed by firsthand experience developing and deploying experimental devices at scale.</p>
+          </div>
+          <ul class="hub-story__people">
+            <li class="hub-story__person">
+              <img src="img/team-matt-gaidica.png" width="1254" height="1254" alt="Matt Gaidica">
+              <p class="hub-story__person-name">Matt Gaidica, PhD</p>
+              <p class="hub-story__person-title">Assistant Professor, Director, Neurotech Hub</p>
+              <p class="hub-story__person-org">Dept of Neuroscience, WashU Medicine</p>
+              <p class="hub-story__person-focus">System architecture and integration</p>
+            </li>
+            <li class="hub-story__person">
+              <img src="img/team-jemin-kachhadiya.png" width="1254" height="1254" alt="Jemin Kachhadiya">
+              <p class="hub-story__person-name">Jemin Kachhadiya, MS</p>
+              <p class="hub-story__person-title">Senior Research Engineer, Neurotech Hub</p>
+              <p class="hub-story__person-org">Dept of Neuroscience, WashU Medicine</p>
+              <p class="hub-story__person-focus">Device validation and data quality</p>
+            </li>
+            <li class="hub-story__person">
+              <img src="img/team-alexxai-kravtiz.png" width="1254" height="1254" alt="Alexxai Kravitz">
+              <p class="hub-story__person-name">Alexxai (Lex) Kravitz, PhD</p>
+              <p class="hub-story__person-title">Associate Professor</p>
+              <p class="hub-story__person-org">Dept of Psychiatry, WashU Medicine</p>
+              <p class="hub-story__person-focus">In-cage animal behavior testing</p>
+            </li>
+          </ul>
+        </section>
+      </div>
 
       <section class="hub-gateways" aria-labelledby="gateways-title" data-remembered-section hidden>
         <div class="hub-gateways__head">
@@ -147,10 +241,27 @@
       </section>
     </main>
 
+    <div class="hub-landing__cta">
+      <button class="btn hub-landing__cta-btn" type="button" data-get-started>Get Started<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <span class="hub-landing__cta-rule" aria-hidden="true"></span>
+      <a class="hub-landing__repo-cta" href="https://github.com/Neurotech-Hub/OutpostHub" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>Browse the repo</span><span class="visually-hidden">(opens in a new tab)</span></a>
+    </div>
+
     <footer class="hub-landing__foot">
-      <p class="hub-landing__tagline"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 18.5h10.2a3.8 3.8 0 0 0 .5-7.55 5.6 5.6 0 0 0-10.75-1.2A4.15 4.15 0 0 0 7 18.5z"/></svg>Your data. Your storage.</p>
+      <p class="hub-landing__credit">OutpostHub is built and maintained by the <a href="https://neurotechhub.wustl.edu">Neurotech Hub</a></p>
       <p class="hub-landing__services">Google Drive · Dropbox · GitHub</p>
     </footer>
+
+    <div class="hub-start" data-get-started-modal hidden>
+      <div class="hub-start__backdrop" data-get-started-close></div>
+      <div class="hub-start__panel card" role="dialog" aria-modal="true" aria-labelledby="get-started-title" tabindex="-1">
+        <div class="hub-start__head">
+          <h2 class="hub-start__title" id="get-started-title">Get Started</h2>
+          <button class="btn btn--icon btn--ghost" type="button" data-get-started-close aria-label="Close"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <p class="hub-start__copy">We are helping select teams implement Outpost. Full instructions for deployment are <em>coming soon</em>. <a href="https://neurotechhub.wustl.edu/contact/#get-in-touch" target="_blank" rel="noopener">Get in touch</a> with the Neurotech Hub for more information.<span class="visually-hidden"> The contact link opens in a new tab.</span></p>
+      </div>
+    </div>
   </div>
 
   <div class="shell" data-shell>

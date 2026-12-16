@@ -21,8 +21,8 @@ test("each device is a mean line over a min to max band, dashed for the later co
   const label = (device) => entry.labels[device] || device;
   const traces = plots.traces(entry, colony.devices, entry.plots[0].columns, {}, label);
   assert.equal(traces.length, colony.devices.length * 2 * 3, "band low, band high, and mean per device and column");
-  assert.deepEqual(names(traces).slice(0, 2), ["BD93 · batt_v", "BD93 · temp_c"]);
-  const mean = traces.filter((t) => t.name === "BD93 · temp_c")[0];
+  assert.deepEqual(names(traces).slice(0, 2), ["A500 · batt_v", "A500 · temp_c"]);
+  const mean = traces.filter((t) => t.name === "A500 · temp_c")[0];
   assert.equal(mean.line.dash, "dash");
   assert.equal(mean.yaxis, "y2");
   const band = traces[1];
@@ -34,8 +34,8 @@ test("a hidden device is left out of every chart", function () {
   const { plots, parsed } = load();
   const colony = parsed.experiments[1];
   const entry = parsed.series[colony.id];
-  const traces = plots.traces(entry, colony.devices, entry.plots[1].columns, { BEAM004: true }, (d) => d);
-  assert.equal(names(traces).indexOf("BEAM004"), -1);
+  const traces = plots.traces(entry, colony.devices, entry.plots[1].columns, { BEAM005: true }, (d) => d);
+  assert.equal(names(traces).indexOf("BEAM005"), -1);
   assert.equal(names(traces).length, colony.devices.length - 1);
 });
 

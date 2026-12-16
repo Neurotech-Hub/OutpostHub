@@ -275,7 +275,7 @@
       var item = el("div", "health__row");
       var dt = el("dt");
       var glyph = el("span", "health__glyph");
-      glyph.appendChild(icon(row[3]));
+      glyph.appendChild(row[3] && row[3].nodeType ? row[3] : icon(row[3]));
       dt.appendChild(glyph);
       dt.appendChild(el("span", "health__label", row[0]));
       var dd = el("dd", "health__state");

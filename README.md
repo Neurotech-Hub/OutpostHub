@@ -6,13 +6,13 @@ Live at [outposthub.org](https://outposthub.org/). The publisher is in [Hublink-
 
 ## Pages
 
-- **Landing page** (no link): the Outpost Hub wordmark, a GitHub link, Open a gateway (paste a Hub link), View sample dashboard (`?sample`), and Your gateways (only once this browser has opened one): one card per gateway, newest first, keyed by `gateway.id`, with its active experiments, devices, and update time from the last read. The contour artwork is the inline `img/contour-*.svg` markup so it takes the Hub accent.
+- **Landing page** (no link): the Outpost Hub wordmark, a GitHub link, the hero line and three checked points, Open a gateway (paste a Hub link), View sample (expands the bundled sample dashboard in place on a wide screen, and opens `?sample` on a narrow one), a proof band with the 250,000+ files count and grayscale institution logos, and Your gateways (only once this browser has opened one): one card per gateway, newest first, keyed by `gateway.id`, with its active experiments, devices, and update time from the last read. The preview sits in a dark browser window and loads `?sample&embed` in a same-origin iframe drawn at the dashboard's desktop width and scaled to the frame, so the wide layout stays intact. While the preview is collapsed, the window continues behind a curved horizon on the proof band; expanding the sample clears that horizon and shows the full frame. That mode shows the sample, keeps experiment and device navigation, and leaves out gateway connection controls. `?sample` still opens the full sample page. On a narrow screen the embedded preview is hidden, so View sample goes straight to that page. The proof band reads `img/landing-proof.webp` when that photograph is added; until then a dark gradient stands in. The institution marks are `img/logo-washu-medicine.png`, `img/logo-michigan.png`, `img/logo-columbia.png`, and `img/logo-uab-medicine.svg`.
 - `#home`: Devices, Files, and Active experiments counts at publish time, the device connections table with battery meters, and recent files.
 - `#experiments`: active experiments with their experimenters, window, plot type, devices, and last data.
 - `#experiments/<id>`: the experiment's experimenters, plots, and devices.
 - `#experimenters/<name>`: that person's active experiments, as cards. The sidebar lists each person with how many active experiments they are on. The name is matched ignoring case.
 
-The sidebar lists Home, Experiments, the active experiments, the experimenters, and a Gateway card with when the file was last updated, and the Gateway's health and disk use at that time. The footer shows the generation and Outpost version.
+The sidebar lists Home, Experiments, the active experiments, the experimenters, and a Gateway card with the gateway name, the cloud provider and its mark, when the file was last updated, and the Gateway's health and disk use at that time. Home itself starts at the counts. Refresh sits in that Gateway card. The footer shows the generation and Outpost version.
 
 The Hub reads the file again every 60 seconds and on Refresh, and redraws only when the generation or publish time changes. If a later read fails with a network error, 429, or 5xx, the last good read stays with a stale banner. A 401, 403, 404, HTML response, or a file that is not schema 2 shows Dashboard unavailable.
 
@@ -49,7 +49,7 @@ Everything loads from this site. There is no CDN or third-party script. Plotly l
 | `js/plots.js` | Plotly traces and layout |
 | `js/ui.js` | DOM versions of the Gateway macros |
 | `js/open.js` | Landing page form and remembered gateway cards (`localStorage` key `outpost-hub.remembered`, up to 12) |
-| `js/preview.js` | Local preview bar |
+| `js/preview.js` | Sample dashboard, landing preview, and local preview bar |
 | `js/app.js` | Start-up |
 
 ## Local preview

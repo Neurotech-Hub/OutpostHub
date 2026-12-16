@@ -22,11 +22,13 @@ test("the fixture parses into gateway, status, experiments, devices, series, and
   assert.deepEqual(parsed.experiments.map((e) => e.name), ["Wheel pilot", "Colony scale-up"]);
   assert.equal(parsed.experiments[0].start, 1796493600);
   assert.equal(parsed.experiments[0].expiry, null);
-  assert.equal(parsed.devices.length, 5);
+  assert.equal(parsed.devices.length, 4);
+  assert.equal(parsed.files.recent.length, 9);
+  assert.equal(parsed.devices.some((row) => row.battery == null), false);
   assert.equal(parsed.files.recent[0].path.indexOf("/") > 0, true);
   const entry = parsed.series[parsed.experiments[1].id];
   assert.deepEqual(entry.plots.map((p) => p.columns.map((c) => c.key + ":" + c.axis)), [["batt_v:left", "temp_c:right"], ["batt_v:left"]]);
-  const points = entry.devices.BEAM004.batt_v;
+  const points = entry.devices.BEAM005.batt_v;
   assert.equal(points.x.length, points.mean.length);
   assert.ok(points.x.length > 0 && points.x.length <= 200);
   assert.deepEqual(parsed.unavailable, []);
@@ -101,8 +103,8 @@ test("labels come from the experiment, then the device id, then the folder", fun
   const p = pub();
   const parsed = p.parse(helpers.fixture());
   const colony = parsed.experiments[1];
-  assert.equal(p.labelOf(parsed, "BEAM004", colony.id), "BD93");
+  assert.equal(p.labelOf(parsed, "BEAM005", colony.id), "A500");
   assert.equal(p.labelOf(parsed, "BEAM006", colony.id), "BEAM006");
-  assert.equal(p.labelOf(parsed, "BEAM004", null), "BD93");
+  assert.equal(p.labelOf(parsed, "BEAM005", null), "A500");
   assert.equal(p.labelOf(parsed, "UNKNOWN", null), "UNKNOWN");
 });

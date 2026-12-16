@@ -182,13 +182,9 @@
     }
     wrap.textContent = "";
     var rows = read();
-    var title = document.querySelector("[data-landing-title]");
     var openTitle = document.getElementById("open-title");
     if (section) {
       section.hidden = rows.length === 0;
-    }
-    if (title) {
-      title.textContent = rows.length ? "Welcome back." : "Welcome to Outpost Hub.";
     }
     if (openTitle) {
       openTitle.textContent = rows.length ? "Open another gateway" : "Open a gateway";
@@ -216,6 +212,63 @@
         event.preventDefault();
         var input = form.querySelector("[name=dashboardLink]");
         openLink(input ? input.value : "");
+      });
+    }
+    var startLinks = document.querySelectorAll("[data-get-started]");
+    var startModal = document.querySelector("[data-get-started-modal]");
+    var startPanel = startModal && startModal.querySelector(".hub-start__panel");
+    var startOpener = null;
+    if (startLinks.length && startModal && startPanel) {
+      function startFocusable() {
+        return startPanel.querySelectorAll("a[href], button:not([disabled])");
+      }
+      function closeStart() {
+        if (startModal.hidden) {
+          return;
+        }
+        startModal.hidden = true;
+        document.documentElement.classList.remove("hub-start-open");
+        if (startOpener) {
+          startOpener.focus();
+        }
+      }
+      function openStart(event) {
+        startOpener = event.currentTarget;
+        startModal.hidden = false;
+        document.documentElement.classList.add("hub-start-open");
+        startPanel.focus();
+      }
+      startLinks.forEach(function (startLink) {
+        startLink.addEventListener("click", openStart);
+      });
+      startModal.querySelectorAll("[data-get-started-close]").forEach(function (control) {
+        control.addEventListener("click", closeStart);
+      });
+      document.addEventListener("keydown", function (event) {
+        if (startModal.hidden) {
+          return;
+        }
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeStart();
+          return;
+        }
+        if (event.key !== "Tab") {
+          return;
+        }
+        var items = startFocusable();
+        if (!items.length) {
+          return;
+        }
+        var first = items[0];
+        var last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       });
     }
     renderRemembered();
