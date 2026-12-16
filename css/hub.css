@@ -1323,10 +1323,6 @@ html.hub-start-open .hub-landing {
   color: var(--color-accent-fg);
 }
 
-.hub-landing__services {
-  font-size: var(--text-sm);
-}
-
 @media (max-width: 47.99rem) {
   .hub-landing__cta {
     flex-direction: column;

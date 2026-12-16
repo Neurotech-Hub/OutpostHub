@@ -48,6 +48,8 @@ test("without a link the page is a landing page, not a dialog over a blurred sam
   const ctaAt = html.indexOf('class="hub-landing__cta"');
   const footAt = html.indexOf('class="hub-landing__foot"');
   assert.ok(heroAt > 0 && sampleAt > heroAt && proofAt > sampleAt && storiesAt > proofAt && gatewaysAt > storiesAt && ctaAt > gatewaysAt && footAt > ctaAt);
+  assert.match(html, /class="hub-landing__foot"[\s\S]*OutpostHub is built and maintained by the/);
+  assert.doesNotMatch(html, /hub-landing__services|Google Drive · Dropbox · GitHub/);
   assert.match(html, /<button class="btn hub-landing__cta-btn" type="button" data-get-started>Get Started<svg class="icon"[\s\S]*?<\/svg><\/button>/);
   assert.match(html, /class="hub-landing__cta-rule"/);
   assert.match(html, /class="hub-landing__repo-cta" href="https:\/\/github\.com\/Neurotech-Hub\/OutpostHub"/);
