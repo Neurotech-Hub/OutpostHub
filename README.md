@@ -2,7 +2,7 @@
 
 A static page that shows one Outpost Gateway from the `dashboard.json` it publishes to Google Drive, Dropbox, or GitHub. A person opens the Hub link from the Gateway's Cloud page and sees the Gateway's status, its active experiments, their devices, recent files, and plots. Nobody signs in, and the Hub never contacts the Gateway.
 
-Live at [neurotech-hub.github.io/OutpostHub](https://neurotech-hub.github.io/OutpostHub/). The publisher is in [Hublink-Gateway-Outpost](https://github.com/Neurotech-Hub/Hublink-Gateway-Outpost), documented in its `docs/cloud.md`. The file format is in [`docs/dashboard-schema.md`](docs/dashboard-schema.md). Earlier trials are summarized in [`docs/history.md`](docs/history.md).
+Live at [outposthub.org](https://outposthub.org/). The publisher is in [Hublink-Gateway-Outpost](https://github.com/Neurotech-Hub/Hublink-Gateway-Outpost), documented in its `docs/cloud.md`. The file format is in [`docs/dashboard-schema.md`](docs/dashboard-schema.md). Earlier trials are summarized in [`docs/history.md`](docs/history.md).
 
 ## Pages
 
@@ -28,7 +28,7 @@ Plots use the experiment's plot type: one panel per time plot, a mean line over 
 
 Requests omit credentials and bypass the browser cache. Links that do not match these shapes are refused before any request.
 
-`config.js` holds `driveApiKey`, a **public** browser key. That is the right place for it on a static GitHub Pages site: restrict the key to the Drive API and the Hub's origins (`https://neurotech-hub.github.io`, `http://127.0.0.1:4173`, `http://localhost:4173`). A Drive file is readable only while it is shared Anyone with the link. Do **not** put Gateway OAuth client ids or secrets (`OUTPOST_DRIVE_CLIENT_SECRET`, and so on) in Hub or in GitHub Actions env for Pages; the Gateway's `build.sh` writes those into the Gateway image. Dropbox and GitHub Hub links need no Hub-side key. A GitHub link reads the lab's own public repository, the one chosen on the Gateway's `/cloud` page.
+`config.js` holds `driveApiKey`, a **public** browser key. That is the right place for it on a static site: restrict the key to the Drive API and the Hub's origins (`https://outposthub.org`, `http://127.0.0.1:4173`, `http://localhost:4173`). A Drive file is readable only while it is shared Anyone with the link. Do **not** put Gateway OAuth client ids or secrets (`OUTPOST_DRIVE_CLIENT_SECRET`, and so on) in Hub or in GitHub Actions env for Pages; the Gateway's `build.sh` writes those into the Gateway image. Dropbox and GitHub Hub links need no Hub-side key. A GitHub link reads the lab's own public repository, the one chosen on the Gateway's `/cloud` page.
 
 ## Styles
 
@@ -74,4 +74,4 @@ The tests read only this repository. They cover the schema 2 reader, links, the 
 
 ## Deploy
 
-[`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes the repository root to GitHub Pages on every push to `main`. The Gateway's Hub links point at `https://neurotech-hub.github.io/OutpostHub/`.
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes the repository root to GitHub Pages on every push to `main`. The custom domain is `outposthub.org` ([`CNAME`](CNAME)). The Gateway's Hub links and QR codes point at `https://outposthub.org/`.

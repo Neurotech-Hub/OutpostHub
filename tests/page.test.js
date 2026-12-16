@@ -116,7 +116,7 @@ test("the Local preview bar appears only on a local host", function () {
   const ctx = helpers.context(["js/preview.js"]);
   assert.equal(ctx.OutpostHubPreview.isLocal("127.0.0.1"), true);
   assert.equal(ctx.OutpostHubPreview.isLocal("localhost"), true);
-  assert.equal(ctx.OutpostHubPreview.isLocal("neurotech-hub.github.io"), false);
+  assert.equal(ctx.OutpostHubPreview.isLocal("outposthub.org"), false);
 });
 
 test("the sample dashboard is marked so it is not taken for a live Gateway", function () {

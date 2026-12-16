@@ -18,7 +18,7 @@ function publication(id, name) {
 test("a pasted Hub link opens in canonical form; anything else is refused", function () {
   const ctx = open();
   const o = ctx.OutpostHubOpen;
-  assert.equal(o.openLink("https://neurotech-hub.github.io/OutpostHub/?id=f1&provider=drive&utm=x"), true);
+  assert.equal(o.openLink("https://outposthub.org/?id=f1&provider=drive&utm=x"), true);
   assert.deepEqual(ctx.assigned, ["?provider=drive&id=f1"]);
   assert.equal(o.openLink("https://evil.example/dashboard.json"), false);
   assert.equal(o.openLink(""), false);

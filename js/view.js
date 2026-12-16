@@ -310,6 +310,7 @@
       recent.body.appendChild(ui.empty("No files yet", "Files from devices in active experiments are listed here."));
     } else {
       var table = ui.table([["File", "col-main"], ["Size"], ["Modified"]]);
+      table.node.querySelector("table").classList.add("table--compact");
       files.recent.forEach(function (row) {
         var tr = ui.el("tr");
         var main = ui.el("td", "col-main");
