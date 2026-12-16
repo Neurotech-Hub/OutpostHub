@@ -49,6 +49,7 @@ test("without a link the page is a landing page, not a dialog over a blurred sam
   const footAt = html.indexOf('class="hub-landing__foot"');
   assert.ok(heroAt > 0 && sampleAt > heroAt && proofAt > sampleAt && storiesAt > proofAt && gatewaysAt > storiesAt && ctaAt > gatewaysAt && footAt > ctaAt);
   assert.match(html, /class="hub-landing__foot"[\s\S]*OutpostHub is built and maintained by the/);
+  assert.match(html, /class="hub-landing__privacy" href="privacy\/">Privacy<\/a>/);
   assert.doesNotMatch(html, /hub-landing__services|Google Drive · Dropbox · GitHub/);
   assert.match(html, /<button class="btn hub-landing__cta-btn" type="button" data-get-started>Get Started<svg class="icon"[\s\S]*?<\/svg><\/button>/);
   assert.match(html, /class="hub-landing__cta-rule"/);
@@ -250,6 +251,24 @@ test("Hub favicons are the Hub set under img/", function () {
   assert.doesNotMatch(html, /gateway\/img\/favicon|favicon-32\.png/);
   assert.ok(!fs.existsSync(path.join(helpers.ROOT, "img/favicon-32.png")));
   assert.ok(!fs.existsSync(path.join(helpers.ROOT, "scripts/make-favicons.sh")));
+});
+
+test("the privacy page is published at privacy/ and stays on this site", function () {
+  const html = helpers.read("privacy/index.html");
+  const css = helpers.read("css/hub.css");
+  assert.match(html, /<title>Privacy · Outpost Hub<\/title>/);
+  assert.match(html, /Outpost Hub Privacy Policy/);
+  assert.match(html, /Last updated: December 16, 2026/);
+  assert.match(html, /gaidica@wustl\.edu/);
+  assert.match(html, /href="\.\.\/css\/hub\.css"/);
+  assert.match(css, /\.hub-landing__privacy \{[\s\S]*margin-left: auto;[\s\S]*color: var\(--color-text\);/);
+  assert.match(css, /\.hub-landing__credit a \{[\s\S]*color: var\(--color-text\);/);
+  assert.doesNotMatch(css, /\.hub-landing__privacy\[aria-current="page"\]/);
+  assert.match(css, /body:has\(\.hub-preview-bar:not\(\[hidden\]\)\) \.hub-landing \{[\s\S]*padding-bottom: 11rem;/);
+  const sources = Array.from(html.matchAll(/<(?:script|link|img)[^>]+(?:src|href)="([^"]+)"/g)).map((m) => m[1]);
+  sources.forEach(function (src) {
+    assert.doesNotMatch(src, /^(https?:)?\/\//, src);
+  });
 });
 
 test("nothing loads from another origin, and no sign-in script is present", function () {
