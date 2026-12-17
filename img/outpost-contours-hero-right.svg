@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1050" viewBox="0 0 800 1050">
+  <defs>
+    <linearGradient id="ember" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="800" y2="0">
+      <stop offset="0" stop-color="#FF6005" stop-opacity="0"/>
+      <stop offset=".19" stop-color="#FF6005" stop-opacity=".018"/>
+      <stop offset=".42" stop-color="#FF6005" stop-opacity=".075"/>
+      <stop offset=".7" stop-color="#FF6005" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#FF6005" stop-opacity=".25"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#ember)" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="1.1" opacity=".64" d="M 850 38 C 692 43 637 71 558 145 C 478 220 441 265 298 269 C 185 272 112 278 88 348 C 52 451 196 479 127 567 C 90 616 23 625 4 696 C -17 783 101 832 209 831 C 342 829 416 857 505 919 C 573 965 662 1034 810 1090"/>
+    <path stroke-width="1.15" opacity=".8" d="M 848 89 C 720 95 661 118 594 189 C 519 269 476 313 351 318 C 250 321 166 325 143 381 C 112 456 238 493 171 583 C 131 637 48 675 76 741 C 107 814 214 788 299 806 C 408 829 469 874 547 930 C 621 984 701 1031 844 1083"/>
+    <path stroke-width="1.6" opacity="1" d="M 851 166 C 754 176 707 202 652 263 C 576 348 544 365 426 384 C 334 399 269 404 227 451 C 178 507 257 542 234 604 C 211 671 145 695 186 740 C 217 773 296 759 364 783 C 463 817 523 869 612 935 C 690 993 764 1026 853 1061"/>
+    <path stroke-width="1.05" opacity=".8" d="M 850 256 C 752 276 735 323 684 376 C 624 436 565 439 484 463 C 411 486 348 517 334 574 C 321 628 278 675 323 716 C 363 756 425 757 487 794 C 586 852 671 938 850 997"/>
+    <path stroke-width="1.3" opacity=".92" d="M 849 348 C 768 372 756 417 704 465 C 658 509 604 521 539 549 C 474 578 427 619 434 664 C 443 724 541 748 599 784 C 687 841 757 906 849 935"/>
+    <path stroke-width="1" opacity=".82" d="M 853 448 C 789 471 768 517 728 549 C 681 587 618 608 592 646 C 554 705 621 742 685 785 C 748 829 796 862 853 878"/>
+    <path stroke-width="1.5" opacity=".95" d="M 848 553 C 794 578 758 618 739 658 C 718 704 756 744 852 793"/>
+  </g>
+</svg>
