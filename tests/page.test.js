@@ -261,20 +261,24 @@ test("the privacy page is published at privacy/ and stays on this site", functio
   assert.match(html, /Last updated: December 16, 2026/);
   assert.match(html, /gaidica@wustl\.edu/);
   assert.match(html, /href="\.\.\/css\/hub\.css"/);
+  assert.match(html, /<script async src="https:\/\/hubtracker\.onrender\.com\/track\.js" data-site="outpost-hub"><\/script>/);
   assert.match(css, /\.hub-landing__privacy \{[\s\S]*margin-left: auto;[\s\S]*color: var\(--color-text\);/);
   assert.match(css, /\.hub-landing__credit a \{[\s\S]*color: var\(--color-text\);/);
   assert.doesNotMatch(css, /\.hub-landing__privacy\[aria-current="page"\]/);
   assert.match(css, /body:has\(\.hub-preview-bar:not\(\[hidden\]\)\) \.hub-landing \{[\s\S]*padding-bottom: 11rem;/);
   const sources = Array.from(html.matchAll(/<(?:script|link|img)[^>]+(?:src|href)="([^"]+)"/g)).map((m) => m[1]);
   sources.forEach(function (src) {
+    if (src === "https://hubtracker.onrender.com/track.js") return;
     assert.doesNotMatch(src, /^(https?:)?\/\//, src);
   });
 });
 
-test("nothing loads from another origin, and no sign-in script is present", function () {
+test("the tracker is the only remote script, and no sign-in script is present", function () {
   const html = helpers.read("index.html");
+  assert.match(html, /<script async src="https:\/\/hubtracker\.onrender\.com\/track\.js" data-site="outpost-hub"><\/script>/);
   const sources = Array.from(html.matchAll(/<(?:script|link)[^>]+(?:src|href)="([^"]+)"/g)).map((m) => m[1]);
   sources.forEach(function (src) {
+    if (src === "https://hubtracker.onrender.com/track.js") return;
     assert.doesNotMatch(src, /^(https?:)?\/\//, src);
   });
   const scripts = fs.readdirSync(path.join(helpers.ROOT, "js")).map((name) => helpers.read("js/" + name)).join("\n");
