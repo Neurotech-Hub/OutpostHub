@@ -49,6 +49,7 @@ test("without a link the page is a landing page, not a dialog over a blurred sam
   const footAt = html.indexOf('class="hub-landing__foot"');
   assert.ok(heroAt > 0 && sampleAt > heroAt && proofAt > sampleAt && storiesAt > proofAt && gatewaysAt > storiesAt && ctaAt > gatewaysAt && footAt > ctaAt);
   assert.match(html, /class="hub-landing__foot"[\s\S]*OutpostHub is built and maintained by the/);
+  assert.match(html, /class="hub-landing__privacy" href="notices\/">Notices<\/a>/);
   assert.match(html, /class="hub-landing__privacy" href="privacy\/">Privacy<\/a>/);
   assert.doesNotMatch(html, /hub-landing__services|Google Drive · Dropbox · GitHub/);
   assert.match(html, /<button class="btn hub-landing__cta-btn" type="button" data-get-started>Get Started<svg class="icon"[\s\S]*?<\/svg><\/button>/);
@@ -71,9 +72,13 @@ test("without a link the page is a landing page, not a dialog over a blurred sam
   assert.match(html, /Continuous experiments need continuous oversight\./);
   assert.doesNotMatch(html, /Experiments run continuously\. Oversight doesn't\./);
   assert.match(html, /From device to dashboard\./);
-  assert.match(html, /Scalable, robust, and open experimental infrastructure\./);
+  assert.match(html, /Scalable, robust experimental infrastructure\./);
   assert.match(html, /Manually retrieving data from experimental devices is time-consuming and offers only periodic insight into experimental progress\. Between retrievals, device failures and interruptions can go unnoticed, leading to incomplete datasets\./);
-  assert.match(html, /Hublink Nodes transfer experimental data wirelessly to gateways running Outpost/);
+  assert.match(html, /Hublink Nodes transfer experimental data wirelessly to self-hosted Outpost Gateways/);
+  assert.match(html, /Device integration is open source/);
+  assert.match(html, /Gateway software is freely available to install and run on your own hardware/);
+  assert.doesNotMatch(html, /open-source collection and management software/);
+  assert.doesNotMatch(html, /Outpost, our open-source/);
   assert.match(html, /story-hardware[\s\S]*hub-story__body[\s\S]*<button class="btn hub-story__more" type="button" data-get-started>Learn more<\/button>/);
   assert.doesNotMatch(html, /hub-story__more"[^>]*href=/);
   assert.match(html, /We are scientists and engineers at WashU Medicine/);
@@ -92,6 +97,7 @@ test("without a link the page is a landing page, not a dialog over a blurred sam
   assert.match(html, /hub-story__panel--architecture[\s\S]*hub-story__overlay--caption[\s\S]*Your <em>data<\/em>\. Your <em>storage<\/em>\./);
   assert.match(css, /\.hub-landing__title em,[\s\S]*\.hub-story__compat-title em,[\s\S]*\.hub-story__problem-title em,[\s\S]*\.hub-start__copy em \{[\s\S]*font-family: "Instrument Serif"/);
   assert.match(html, /hub-story__matrix/);
+  assert.match(html, /Researchers keep their research data/);
   assert.match(html, /GitHub publishing is limited to dashboard data/);
   assert.match(html, /Alexxai \(Lex\) Kravitz, PhD/);
   assert.match(html, /Assistant Professor, Director, Neurotech Hub/);
@@ -262,7 +268,8 @@ test("the privacy page is published at privacy/ and stays on this site", functio
   assert.match(html, /gaidica@wustl\.edu/);
   assert.match(html, /href="\.\.\/css\/hub\.css"/);
   assert.match(html, /<script async src="https:\/\/hubtracker\.onrender\.com\/track\.js" data-site="outpost-hub"><\/script>/);
-  assert.match(css, /\.hub-landing__privacy \{[\s\S]*margin-left: auto;[\s\S]*color: var\(--color-text\);/);
+  assert.match(css, /\.hub-landing__legal \{[\s\S]*margin-left: auto;/);
+  assert.match(css, /\.hub-landing__privacy \{[\s\S]*color: var\(--color-text\);/);
   assert.match(css, /\.hub-landing__credit a \{[\s\S]*color: var\(--color-text\);/);
   assert.doesNotMatch(css, /\.hub-landing__privacy\[aria-current="page"\]/);
   assert.match(css, /body:has\(\.hub-preview-bar:not\(\[hidden\]\)\) \.hub-landing \{[\s\S]*padding-bottom: 11rem;/);
@@ -316,6 +323,28 @@ test("hub.css may recolor Gateway accents, and leaves the plot series alone", fu
     const before = css.slice(Math.max(0, match.index - 12), match.index);
     assert.match(before, /from\s+$/i, "hex only as oklch(from …) sources, not a parallel palette");
   });
+});
+
+test("the notices page publishes Hub, Setup, and Gateway license texts", function () {
+  const html = helpers.read("notices/index.html");
+  assert.match(html, /<title>Notices · Outpost Hub<\/title>/);
+  assert.match(html, /Licenses and third-party notices/);
+  assert.match(html, /Outpost Gateway software is proprietary/);
+  assert.match(html, /HUB-LICENSE\.txt/);
+  assert.match(html, /SETUP-LICENSE\.txt/);
+  assert.match(html, /GATEWAY-LICENSE\.md/);
+  assert.match(html, /THIRD_PARTY_NOTICES\.txt/);
+  assert.match(html, /sbom\.spdx\.json/);
+  assert.match(html, /SHA256SUMS/);
+  assert.match(html, /immutable image version and digest/);
+  assert.ok(fs.existsSync(path.join(helpers.ROOT, "notices/THIRD_PARTY_NOTICES.txt")));
+  assert.ok(fs.existsSync(path.join(helpers.ROOT, "notices/sbom.spdx.json")));
+  assert.ok(fs.existsSync(path.join(helpers.ROOT, "notices/SHA256SUMS")));
+  assert.ok(fs.existsSync(path.join(helpers.ROOT, "notices/GATEWAY-LICENSE.md")));
+  assert.ok(fs.existsSync(path.join(helpers.ROOT, "LICENSE")));
+  assert.match(helpers.read("LICENSE"), /Branding exclusion/);
+  assert.match(helpers.read("notices/GATEWAY-LICENSE.md"), /Outpost Gateway Software License/);
+  assert.match(html, /href="\.\.\/privacy\/">Privacy<\/a>/);
 });
 
 test("the Local preview bar appears only on a local host", function () {

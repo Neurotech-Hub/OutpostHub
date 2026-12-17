@@ -29,13 +29,15 @@ Outpost Hub does not host your research files. The dashboard stays in the cloud 
 
 ## Who builds it
 
-Outpost Hub is built and maintained by the [Neurotech Hub](https://neurotechhub.wustl.edu) at WashU Medicine. The source is on [GitHub](https://github.com/Neurotech-Hub/OutpostHub). The Gateway software that publishes a dashboard is in [Hublink-Gateway-Outpost](https://github.com/Neurotech-Hub/Hublink-Gateway-Outpost).
+Outpost Hub is built and maintained by the [Neurotech Hub](https://neurotechhub.wustl.edu) at WashU Medicine. The Hub source is on [GitHub](https://github.com/Neurotech-Hub/OutpostHub). Install the Gateway that publishes a dashboard with [Hublink-Outpost-Setup](https://github.com/Neurotech-Hub/Hublink-Outpost-Setup).
+
+Hub source is MIT licensed. See [`LICENSE`](LICENSE). Hublink, Outpost, and OutpostHub names and logos, brand illustrations, institutional logos, and team portraits are not covered by that MIT grant. Gateway software is proprietary; license and third-party notices are at [outposthub.org/notices/](https://outposthub.org/notices/).
 
 ## For developers
 
 The published file format is in [`docs/dashboard-schema.md`](docs/dashboard-schema.md). Earlier Hub versions are summarized in [`docs/history.md`](docs/history.md).
 
-Styles and Plotly come from the Gateway through [`scripts/sync-styles.sh`](scripts/sync-styles.sh). Do not edit files under `gateway/`. Hub-only layout lives in [`css/hub.css`](css/hub.css).
+Styles and Plotly are copied into `gateway/` by [`scripts/sync-styles.sh`](scripts/sync-styles.sh). Do not edit files under `gateway/`. Hub-only layout lives in [`css/hub.css`](css/hub.css).
 
 `config.js` holds the public Drive browser key. Restrict that key to the Drive API and the Hub origins. Do not put Gateway OAuth secrets in this repository.
 

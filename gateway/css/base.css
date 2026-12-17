@@ -876,6 +876,10 @@ kbd {
   color: var(--color-text-secondary);
 }
 
+.site-foot a:hover {
+  color: var(--color-text);
+}
+
 /* ------------------------------------------------------------------- helpers */
 
 .stack {

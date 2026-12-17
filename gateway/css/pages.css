@@ -1805,3 +1805,17 @@ code.sg-swatch__token {
   position: static;
   flex: 0 1 20rem;
 }
+
+/* templates/pages/license.html */
+.license-text {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  overflow: auto;
+  white-space: pre-wrap;
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}

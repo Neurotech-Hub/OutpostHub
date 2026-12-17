@@ -1323,8 +1323,13 @@ html.hub-start-open .hub-landing {
   color: var(--color-accent-fg);
 }
 
-.hub-landing__privacy {
+.hub-landing__legal {
+  display: flex;
+  gap: var(--space-4);
   margin-left: auto;
+}
+
+.hub-landing__privacy {
   color: var(--color-text);
   text-decoration: underline;
   text-underline-offset: 0.15em;

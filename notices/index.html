@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#101418">
+  <title>Notices · Outpost Hub</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../img/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../img/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+  <link rel="preload" href="../gateway/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../gateway/css/tokens.css">
+  <link rel="stylesheet" href="../gateway/css/base.css">
+  <link rel="stylesheet" href="../gateway/css/components.css">
+  <link rel="stylesheet" href="../gateway/css/pages.css">
+  <link rel="stylesheet" href="../css/hub.css">
+</head>
+<body>
+  <a class="skip-link" href="#notices">Skip to content</a>
+
+  <div class="hub-privacy">
+    <header class="hub-landing__head">
+      <a class="brand hub-brand" href="../">
+        <span class="brand__text">
+          <span class="hub-brand__line"><span class="brand__name">Outpost</span><span class="brand__name hub-brand__hub">Hub</span></span>
+          <span class="brand__by">by Hublink</span>
+        </span>
+      </a>
+      <a class="hub-landing__repo" href="https://github.com/Neurotech-Hub/OutpostHub" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4.5h5.5V10M19.5 4.5 11 13M18 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1H10"/></svg><span class="visually-hidden">(opens in a new tab)</span></a>
+    </header>
+
+    <main class="hub-privacy__main" id="notices">
+      <article class="hub-privacy__body">
+        <h1>Licenses and third-party notices</h1>
+        <p class="hub-privacy__updated"><strong>Last updated: December 17, 2026</strong></p>
+        <p>This page is the public distribution notice for Outpost Hub, Hublink Outpost Setup, and Outpost Gateway. Hub source and Setup scripts are MIT licensed. Outpost Gateway software is proprietary and free to download, install, and operate under its own license. Device integration through Hublink Node remains open source.</p>
+        <p>Publication of a new Gateway image waits for institutional approval of the proposed licenses. Compliance artifacts are associated with an immutable image version and digest, not only with the moving <code>latest</code> tag.</p>
+
+        <h2>Outpost Hub</h2>
+        <p>The Hub viewer source is available under the MIT License. Brand names, logos, illustrations, institutional marks, and team portraits are not covered by that license. Read <a href="HUB-LICENSE.txt">HUB-LICENSE.txt</a>.</p>
+
+        <h2>Hublink Outpost Setup</h2>
+        <p>The installer scripts are available under the MIT License. Read <a href="SETUP-LICENSE.txt">SETUP-LICENSE.txt</a>. Setup pulls the Gateway image, which remains under the Gateway license. The public Setup repository is the release index for Gateway compliance artifacts.</p>
+
+        <h2>Outpost Gateway</h2>
+        <p>Outpost Gateway is proprietary software. Distribution of the Docker image is not an open-source release of the Gateway application. The license text is in <a href="GATEWAY-LICENSE.md">GATEWAY-LICENSE.md</a>.</p>
+        <p>Third-party components in the image keep their own licenses. The notices file for a completed image is <a href="THIRD_PARTY_NOTICES.txt">THIRD_PARTY_NOTICES.txt</a> when that file is published with the image digest.</p>
+        <p>The SPDX SBOM, corresponding-source archive, and SHA-256 checksums are published with each distributed image version and digest on the public Setup GitHub Releases, and indexed from the Setup README. Recipients can replace applicable LGPL libraries using the published image and corresponding source, without access to the private Gateway repository.</p>
+        <p>Local compliance artifacts for the unaudited-for-publication image <code>neurotechhub/hublink-outpost:0.2.0</code> digest <code>sha256:c25f7e9e7c0fe3437a135fb8c533eaad5df4fb15a203f18afa2c930d5e117552</code>:</p>
+        <ul>
+          <li><a href="THIRD_PARTY_NOTICES.txt">THIRD_PARTY_NOTICES.txt</a></li>
+          <li><a href="sbom.spdx.json">sbom.spdx.json</a></li>
+          <li><a href="SHA256SUMS">SHA256SUMS</a></li>
+        </ul>
+        <p>The corresponding-source archive is 323 MB and is retained with the release artifacts. It is not published until institutional approval and public download verification. Until a compliance-approved image is published, treat previously distributed <code>neurotechhub/hublink-outpost</code> images as awaiting matching public artifacts.</p>
+
+        <h2>Contact</h2>
+        <p>For licensing and integration inquiries, contact the Neurotech Hub at <a href="https://neurotechhub.wustl.edu">neurotechhub.wustl.edu</a>.</p>
+      </article>
+    </main>
+
+    <footer class="hub-landing__foot">
+      <p class="hub-landing__credit">OutpostHub is built and maintained by the <a href="https://neurotechhub.wustl.edu">Neurotech Hub</a></p>
+      <p class="hub-landing__legal"><a class="hub-landing__privacy" href="./" aria-current="page">Notices</a> <a class="hub-landing__privacy" href="../privacy/">Privacy</a></p>
+    </footer>
+  </div>
+  <script async src="https://hubtracker.onrender.com/track.js" data-site="outpost-hub"></script>
+</body>
+</html>

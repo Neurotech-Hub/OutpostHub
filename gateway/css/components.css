@@ -1950,8 +1950,8 @@ select.input--compact {
 
 /* Labeled readings (Gateway status), each a card led by an icon tile. Put
    the grid in a .status-board, the size container: one column, two from
-   36rem, four from 56rem. A .status-item--feature (Disk, with its gauge)
-   spans two rows once there are two columns or more, so seven readings
+   36rem, three from 56rem. A .status-item--feature (Disk, with its gauge)
+   spans two rows once there are two columns or more, so five readings
    fill whole rows. */
 .status-board {
   container: status-board / inline-size;
@@ -1975,7 +1975,7 @@ select.input--compact {
 
 @container status-board (min-width: 56rem) {
   .status-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-5);
   }
 }
@@ -2057,12 +2057,39 @@ select.input--compact {
 }
 
 .status-item__action {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
   margin-top: auto;
   padding-top: var(--space-3);
+  font-size: var(--text-sm);
 }
 
 .status-item__action .btn {
   align-self: flex-start;
+}
+
+.log-errors .col-main {
+  overflow-wrap: anywhere;
+}
+
+/* Stacked error rows lead with the message. .col-fit is width:1% so a
+   table stays tight on a wide screen; on a phone that same width, with
+   min-width 0, collapses When/Level/Source. Message is also the last
+   cell, so the stack rule that pins the last cell to the right would
+   otherwise right-align the message. */
+@media (max-width: 640px) {
+  .log-errors.table--stack .col-fit {
+    width: auto;
+    flex: none;
+  }
+
+  .log-errors.table--stack tbody tr > .col-main {
+    order: -1;
+    margin-left: 0;
+    text-align: left;
+  }
 }
 
 /* --------------------------------------------------------------------- facts */
